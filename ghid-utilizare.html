@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghid de Utilizare &mdash; Stock Aging Analyzer</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f8f9fb;
+  --card: #ffffff;
+  --border: #e2e6ed;
+  --text: #1a2332;
+  --muted: #6b7a8d;
+  --accent: #2563eb;
+  --accent-light: #dbeafe;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --orange: #ea580c;
+  --orange-light: #fff7ed;
+  --yellow: #ca8a04;
+  --yellow-light: #fef9c3;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 0;
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 60%, #3b82f6 100%);
+  color: #fff;
+  padding: 60px 24px 50px;
+  text-align: center;
+}
+
+.hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+.hero .subtitle { font-size: 1.1rem; opacity: 0.85; max-width: 700px; margin: 0 auto 24px; }
+.hero .badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+/* TOC */
+.toc {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin-bottom: 48px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.toc h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.toc ol { padding-left: 20px; }
+.toc ol li { margin-bottom: 6px; font-size: 0.95rem; }
+.toc ol li a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.toc ol li a:hover { text-decoration: underline; }
+
+/* Step Section */
+.step-section { margin-bottom: 56px; scroll-margin-top: 24px; }
+
+.step-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+
+.step-number {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: 800; flex-shrink: 0;
+}
+
+.step-header h2 { font-size: 1.3rem; font-weight: 700; }
+.step-description { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; padding-left: 54px; }
+
+/* Callouts */
+.callout {
+  position: relative;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-light);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 0.88rem;
+}
+
+.callout.green { border-color: var(--green); background: var(--green-light); }
+.callout.orange { border-color: var(--orange); background: var(--orange-light); }
+.callout.red { border-color: var(--red); background: var(--red-light); }
+.callout.yellow { border-color: var(--yellow); background: var(--yellow-light); }
+.callout.purple { border-color: var(--purple); background: var(--purple-light); }
+.callout strong { font-weight: 700; }
+
+/* Tip box */
+.tip-box {
+  background: #fffbeb; border: 1px solid #fbbf24;
+  border-radius: 8px; padding: 12px 16px;
+  font-size: 0.88rem; margin: 16px 0;
+}
+
+/* Param table */
+.param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 16px 0;
+}
+
+.param-table th {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.param-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.param-table td:first-child { font-weight: 600; white-space: nowrap; }
+.param-table tr:hover { background: #f0f4ff; }
+
+.param-table code {
+  background: #f1f5f9;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.84rem;
+}
+
+/* Bucket colors */
+.bucket { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 700; }
+.bucket-a { background: var(--green-light); color: var(--green); }
+.bucket-b { background: var(--yellow-light); color: var(--yellow); }
+.bucket-c { background: var(--orange-light); color: var(--orange); }
+.bucket-d { background: var(--red-light); color: var(--red); }
+
+/* Scale bar */
+.scale-bar {
+  display: flex;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 16px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+}
+.scale-bar > div { flex: 1; display: flex; align-items: center; justify-content: center; }
+
+/* CSV block */
+.csv-block {
+  background: #1e293b; color: #e2e8f0; border-radius: 8px;
+  padding: 14px 18px; font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.82rem; overflow-x: auto; line-height: 1.7;
+}
+.csv-block .header-line { color: #93c5fd; font-weight: 600; }
+.csv-block .data-line { color: #d1d5db; }
+
+/* Info card */
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.info-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+/* Decision grid */
+.decision-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.decision-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.decision-card h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.decision-card p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.decision-card .action {
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Footer */
+.guide-footer {
+  text-align: center; padding: 40px 24px;
+  color: var(--muted); font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 1.6rem; }
+  .container { padding: 24px 16px 60px; }
+  .step-description { padding-left: 0; }
+  .decision-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Ghid de Utilizare</h1>
+  <p class="subtitle">Stock Aging Analyzer &mdash; Analiza vechimii stocului, costul capitalului blocat si simularea lichidarii</p>
+  <div class="badge">Single-file HTML app &bull; Fara dependinte externe</div>
+</div>
+
+<div class="container">
+
+<!-- TABLE OF CONTENTS -->
+<nav class="toc">
+  <h2>Cuprins</h2>
+  <ol>
+    <li><a href="#s1">Pregatirea fisierului CSV</a></li>
+    <li><a href="#s2">Incarcarea datelor si parametrii globali</a></li>
+    <li><a href="#s3">Bucket-urile de vechime (A, B, C, D)</a></li>
+    <li><a href="#s4">Capital vs Marja pe bucket</a></li>
+    <li><a href="#s5">Analiza pe categorii</a></li>
+    <li><a href="#s6">Matricea de aging (Category &times; Bucket)</a></li>
+    <li><a href="#s7">Tabelul de detalii per titlu</a></li>
+    <li><a href="#s8">Simulatorul de lichidare</a></li>
+    <li><a href="#s9">Interpretarea fiecarui parametru</a></li>
+    <li><a href="#s10">Provizionul contabil IAS 2</a></li>
+    <li><a href="#s11">Actiuni recomandate pe bucket</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<!-- STEP 1 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s1">
+  <div class="step-header">
+    <div class="step-number">1</div>
+    <h2>Pregatirea fisierului CSV</h2>
+  </div>
+  <p class="step-description">
+    Fisierul CSV trebuie sa contina un <strong>header</strong> urmat de randuri de date, cu <strong>9 coloane</strong>.
+  </p>
+
+  <div class="csv-block">
+    <div class="header-line">ISBN, Title, Category, Retail Price, Purchase Price, Current Stock, Sales/Month, Last Sale Date, Last Purchase Date</div>
+    <div class="data-line">978-3-551-55711-3, Harry Potter 1, Fiction, 24.99, 14.99, 8, 1.5, 106, 273</div>
+    <div class="data-line">978-3-442-15494-9, Sapiens, Science, 15.00, 9.00, 3, 0.2, 300, 520</div>
+  </div>
+
+  <table class="param-table" style="margin-top:20px;">
+    <thead>
+      <tr><th>Coloana</th><th>Tip</th><th>Descriere</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>ISBN</td><td>Text</td><td>Cod unic al titlului (ISBN, SKU, sau orice identificator)</td></tr>
+      <tr><td>Title</td><td>Text</td><td>Numele cartii / titlului</td></tr>
+      <tr><td>Category</td><td>Text</td><td>Categoria produsului (ex: Fiction, History, Science, Children). Folosita pentru analiza pe categorii.</td></tr>
+      <tr><td>Retail Price</td><td>Numar</td><td>Pretul de vanzare cu amanuntul (pretul la raft)</td></tr>
+      <tr><td>Purchase Price</td><td>Numar</td><td>Pretul de achizitie per exemplar (costul platit furnizorului)</td></tr>
+      <tr><td>Current Stock</td><td>Intreg</td><td>Exemplare disponibile in stoc la momentul analizei</td></tr>
+      <tr><td>Sales/Month</td><td>Numar</td><td>Rata medie de vanzare lunara (ex: 6.5 = 6.5 exemplare pe luna)</td></tr>
+      <tr><td>Last Sale Date</td><td>Numar sau Data</td><td>Zile de la ultima vanzare (ex: <code>106</code> = acum 106 zile) sau o data (YYYY-MM-DD, DD/MM/YYYY, DD.MM.YYYY). Gol daca nu s-a vandut niciodata.</td></tr>
+      <tr><td>Last Purchase Date</td><td>Numar sau Data</td><td>Zile de la ultima achizitie (ex: <code>273</code>) sau o data. Folosit ca fallback daca nu exista vanzari.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout green">
+    <strong>Separatorul</strong> poate fi virgula (<code>,</code>) sau punct si virgula (<code>;</code>) &mdash; se detecteaza automat. Header-ul este ignorat automat.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 2 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s2">
+  <div class="step-header">
+    <div class="step-number">2</div>
+    <h2>Incarcarea datelor si parametrii globali</h2>
+  </div>
+  <p class="step-description">
+    Deschide <code>index.html</code> in browser. Incarca un CSV prin drag &amp; drop sau click, sau apasa <strong>Load Sample Data</strong> pentru date de test.
+  </p>
+
+  <div class="info-card">
+    <h3>Parametrii globali editabili</h3>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">Acesti parametri afecteaza toate calculele. Orice modificare recalculeaza instant intregul portofoliu.</p>
+
+    <table class="param-table">
+      <thead>
+        <tr><th>Parametru</th><th>Default</th><th>Descriere si interpretare</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Annual Capital Cost Rate</td>
+          <td>8%</td>
+          <td>Costul anual al capitalului blocat in stoc. Reprezinta cat te costa faptul ca banii sunt imobilizati in inventar in loc sa fie investiti altundeva (dobanda bancara, randament alternativ, cost de finantare). <strong>Exemplu:</strong> La 8% si 10.000&euro; capital blocat, platesti implicit 800&euro;/an doar pentru ca banii stau in stoc.</td>
+        </tr>
+        <tr>
+          <td>Storage Cost / Unit / Month</td>
+          <td>0</td>
+          <td>Costul lunar de depozitare per exemplar. Include chiria spatiului de raft, costurile de depozit, utilitati alocate. Daca nu ai un cost specific per unitate, lasa la 0. <strong>Exemplu:</strong> La 0.10&euro;/unitate/luna si 100 de exemplare, costul anual de depozitare = 120&euro;.</td>
+        </tr>
+        <tr>
+          <td>Depreciation Factor A</td>
+          <td>100%</td>
+          <td>Valoarea reala estimata (NRV) a stocului din Bucket A ca procent din costul de achizitie. 100% = stocul activ isi pastreaza valoarea integrala.</td>
+        </tr>
+        <tr>
+          <td>Depreciation Factor B</td>
+          <td>90%</td>
+          <td>Stocul lent (181-360 zile) se estimeaza ca valoreaza 90% din costul de achizitie. <strong>Provizion necesar = 10% din capital.</strong></td>
+        </tr>
+        <tr>
+          <td>Depreciation Factor C</td>
+          <td>70%</td>
+          <td>Stocul problematic (361-720 zile) valoreaza ~70% din costul de achizitie. <strong>Provizion necesar = 30% din capital.</strong></td>
+        </tr>
+        <tr>
+          <td>Depreciation Factor D</td>
+          <td>40%</td>
+          <td>Stocul mort (>720 zile) valoreaza ~40% din costul de achizitie. <strong>Provizion necesar = 60% din capital.</strong> Aceste titluri probabil nu se vor mai vinde niciodata la pret intreg.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip-box">
+    <strong>Ajusteaza factorii de depreciere</strong> in functie de experienta ta cu piata. Daca observi ca titlurile din Bucket C se vand totusi cu 80% din pret, poti creste factorul la 80%. Valorile default sunt conservatoare si orientative.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 3 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s3">
+  <div class="step-header">
+    <div class="step-number">3</div>
+    <h2>Bucket-urile de vechime (A, B, C, D)</h2>
+  </div>
+  <p class="step-description">
+    Fiecare titlu este clasificat automat intr-un bucket pe baza numarului de zile de la ultima vanzare (sau achizitie, daca nu exista vanzari).
+  </p>
+
+  <table class="param-table">
+    <thead>
+      <tr><th>Bucket</th><th>Interval</th><th>Eticheta</th><th>Interpretare</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="bucket bucket-a">A</span></td>
+        <td>1 &ndash; 180 zile</td>
+        <td>Stoc activ</td>
+        <td>Titluri care s-au vandut in ultimele 6 luni. Sunt sanatoase &mdash; capitalul investit lucreaza activ. Nu necesita interventie.</td>
+      </tr>
+      <tr>
+        <td><span class="bucket bucket-b">B</span></td>
+        <td>181 &ndash; 360 zile</td>
+        <td>Stoc lent</td>
+        <td>Ultima vanzare a fost acum 6-12 luni. Semnal de avertizare &mdash; cererea scade. Monitorizeaza tendinta si evalueaza daca merita pastrat.</td>
+      </tr>
+      <tr>
+        <td><span class="bucket bucket-c">C</span></td>
+        <td>361 &ndash; 720 zile</td>
+        <td>Stoc problematic</td>
+        <td>Nu s-a vandut de 1-2 ani. Capitalul este efectiv blocat. Candidat pentru lichidare cu discount sau retur la furnizor.</td>
+      </tr>
+      <tr>
+        <td><span class="bucket bucket-d">D</span></td>
+        <td>&gt;720 zile</td>
+        <td>Stoc mort</td>
+        <td>Nu s-a vandut de peste 2 ani. Probabilitate foarte mica de vanzare la pret intreg. Necesita actiune urgenta: lichidare, donatie, sau casare (write-off).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout orange">
+    <strong>Pragurile sunt fixe:</strong> 180, 360 si 720 de zile. Aging-ul se calculeaza folosind <code>Last Sale Date</code> (zile de la ultima vanzare). Daca nu exista vanzari, se foloseste <code>Last Purchase Date</code> ca fallback.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 4 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s4">
+  <div class="step-header">
+    <div class="step-number">4</div>
+    <h2>Capital vs Marja pe bucket</h2>
+  </div>
+  <p class="step-description">
+    Prima sectiune vizibila dupa incarcarea datelor. Arata grafic relatia dintre capitalul investit si marja generata pentru fiecare bucket de vechime (A, B, C, D).
+  </p>
+
+  <div class="callout">
+    <strong>Structura graficului:</strong> Pentru fiecare bucket se afiseaza doua bare orizontale &mdash; una solida pentru <strong>Capital</strong> (ponderea in capitalul total) si una mai deschisa la culoare pentru <strong>Marja</strong> (ponderea in marja totala anuala). Culorile sunt specifice bucket-ului: <span class="bucket bucket-a">verde</span> = A, <span class="bucket bucket-b">galben</span> = B, <span class="bucket bucket-c">portocaliu</span> = C, <span class="bucket bucket-d">rosu</span> = D.
+  </div>
+
+  <div class="callout purple">
+    <strong>Indicatorul de eficienta (x):</strong> In dreapta fiecarui bucket apare un raport: <code>Eficienta = pondere marja / pondere capital</code>. O valoare <span style="color:var(--green);font-weight:700;">&ge;1</span> inseamna ca bucket-ul genereaza marja proportional sau mai mult decat capitalul pe care il consuma &mdash; ideal. O valoare <span style="color:var(--red);font-weight:700;">&lt;0.5</span> semnaleaza ineficienta grava: capitalul este blocat fara a genera marja pe masura.
+  </div>
+
+  <div class="callout green">
+    <strong>Insight automat:</strong> Sub grafic apare un text care sintetizeaza dezechilibrul: de exemplu, „Buckets C+D hold 35% of capital but generate only 5% of margin". Acesta este costul real al cozii lungi &mdash; capital imobilizat fara randament.
+  </div>
+
+  <div class="callout orange">
+    <strong>Reactioneaza la selectia categoriei:</strong> Graficul se actualizeaza automat in functie de categoria selectata in sectiunea „Category Analysis" de mai jos. Cand selectezi o categorie specifica, titlul graficului se schimba (ex: „Capital vs Margin by Bucket &mdash; Fiction") si datele reflecta doar titlurile din acea categorie. Selectand „All Categories", se revine la vizualizarea intregului portofoliu.
+  </div>
+
+  <div class="tip-box">
+    <strong>Ce sa cauti:</strong> Bucket-ul A ar trebui sa aiba eficienta &ge;1 (genereaza mai multa marja decat capitalul pe care il foloseste). Bucket-urile C si D vor avea aproape intotdeauna eficienta foarte mica &mdash; cu cat este mai mica, cu atat lichidarea este mai urgenta.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 5 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s5">
+  <div class="step-header">
+    <div class="step-number">5</div>
+    <h2>Analiza pe categorii</h2>
+  </div>
+  <p class="step-description">
+    Sectiunea centrala a aplicatiei. Selectorul de categorii se afla intr-un <strong>sidebar sticky</strong> in partea stanga a ecranului, vizibil in permanenta pe masura ce derulezi continutul principal. Pe ecrane mici (&lt;900px), sidebar-ul devine o bara orizontala cu butoane pill. Selectorul permite analiza detaliata a intregului portofoliu sau a fiecarei categorii de produse in parte.
+  </p>
+
+  <div class="callout">
+    <strong>„All Categories"</strong> (selectat implicit) &mdash; Afiseaza cardurile sumar cu indicatorii cheie pentru intregul portofoliu, urmate de matricea de aging (Category &times; Bucket) cu capitalul blocat pe fiecare intersectie. Click pe orice celula din matrice pentru metrici detaliate.
+  </div>
+
+  <div class="callout purple">
+    <strong>Categorie specifica</strong> &mdash; Cand selectezi o categorie (ex: Fiction), cardurile sumar arata indicatorii doar pentru acea categorie, iar sub ele apare un tabel detaliat pe bucket-uri (A/B/C/D) cu toate metricile: titluri, unitati, capital, % din categorie, stock cover, turnover, GMROII, sell-through, costuri si drag.
+  </div>
+
+  <div class="info-card">
+    <h3>Cardurile sumar (KPI)</h3>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">Banda de carduri din partea de sus a sectiunii Category Analysis afiseaza indicatorii principali. Se actualizeaza in functie de categoria selectata.</p>
+
+    <table class="param-table">
+      <thead>
+        <tr><th>Indicator</th><th>Ce arata</th><th>Cum se interpreteaza</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total Titles</td>
+          <td>Numarul total de SKU-uri (titluri distincte)</td>
+          <td>Dimensiunea portofoliului (sau categoriei). Mai multe titluri = diversificare mai mare, dar si risc mai mare de stoc mort.</td>
+        </tr>
+        <tr>
+          <td>Total Units</td>
+          <td>Suma tuturor exemplarelor din stoc</td>
+          <td>Volumul fizic al inventarului. Compara cu rata totala de vanzare pentru a estima cat stoc ai in exces.</td>
+        </tr>
+        <tr>
+          <td>Total Capital Blocked</td>
+          <td><code>&Sigma;(CurrentStock &times; PurchasePrice)</code></td>
+          <td>Valoarea totala a inventarului la pret de achizitie. <strong>Aceasta suma este capitalul tau imobilizat</strong> &mdash; banii pe care i-ai investit in stoc si nu ii mai ai disponibili.</td>
+        </tr>
+        <tr>
+          <td>Portfolio Turnover (Real)</td>
+          <td><code>Vanzari anuale la cost / Capital blocat</code></td>
+          <td>De cate ori pe an se „roteste" inventarul. O rotatie de 4 = in medie, vinzi si reinnoiesti stocul de 4 ori pe an. <strong>Mai mare = mai bine.</strong></td>
+        </tr>
+        <tr>
+          <td>Portfolio GMROII (Real)</td>
+          <td><code>Marja bruta anuala / Capital blocat</code></td>
+          <td>Cati euro de marja bruta genereaza fiecare euro investit in stoc pe an. <strong>GMROII &ge; 2 = sanatos, &lt; 1 = problema.</strong> Include impactul stocului mort.</td>
+        </tr>
+        <tr>
+          <td>Turnover (Cleaned)</td>
+          <td>Rotatia <em>fara</em> bucket-urile C si D</td>
+          <td>Arata cat de bine ar functiona portofoliul daca ai elimina stocul problematic si mort. <strong>Diferenta fata de „Real" = impactul cozii lungi.</strong></td>
+        </tr>
+        <tr>
+          <td>GMROII (Cleaned)</td>
+          <td>GMROII <em>fara</em> bucket-urile C si D</td>
+          <td>La fel ca mai sus, pentru GMROII. O diferenta mare = stocul vechi iti trage semnificativ performanta in jos.</td>
+        </tr>
+        <tr>
+          <td>Long Tail Capital (C+D)</td>
+          <td>Capitalul blocat in bucket-urile C si D</td>
+          <td><strong>Aceasta suma este „banii pierduti"</strong> &mdash; capital care nu genereaza vanzari semnificative. Procentul din total iti arata gravitatea problemei. Peste 20% = problema serioasa.</td>
+        </tr>
+        <tr>
+          <td>Accounting Provision (IAS 2)</td>
+          <td><code>&Sigma;(Capital &times; (1 - Factor depreciere))</code></td>
+          <td>Estimarea provizionului contabil necesar conform IAS 2. Reprezinta diferenta intre costul de achizitie si valoarea neta realizabila (NRV). <strong>Aceasta suma trebuie inregistrata ca pierdere in contabilitate.</strong></td>
+        </tr>
+        <tr>
+          <td>Annual Capital Cost</td>
+          <td><code>Capital blocat &times; Rata capitalului</code></td>
+          <td>Cat te costa pe an capitalul imobilizat, la rata setata. Este un cost invizibil &mdash; nu apare pe factura, dar iti reduce profitabilitatea reala.</td>
+        </tr>
+        <tr>
+          <td>Opportunity Cost (Benchmark)</td>
+          <td><code>Capital C+D &times; GMROII bucket A</code></td>
+          <td>Cat ar fi generat capitalul din C+D daca ar fi fost investit in titluri active (bucket A). <strong>Diferenta = costul real al cozii lungi.</strong></td>
+        </tr>
+        <tr>
+          <td>Avg Capital Immobilization</td>
+          <td>Media ponderata a zilelor de imobilizare, ponderata cu capitalul</td>
+          <td>In medie, de cate zile este blocat capitalul tau. O valoare mare indica ca o proportie semnificativa a banilor tai stau nemiscati de mult timp.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info-card">
+    <h3>Metrici per bucket (in tabelul de detalii pe categorie)</h3>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">Cand selectezi o categorie specifica, sub cardurile sumar apare un tabel cu urmatoarele coloane pentru fiecare bucket:</p>
+    <table class="param-table">
+      <thead>
+        <tr><th>Coloana</th><th>Ce arata</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Titles</td><td>Numarul de titluri distincte in acest bucket</td></tr>
+        <tr><td>Units</td><td>Total exemplare in stoc</td></tr>
+        <tr><td>Capital Blocked</td><td>Valoarea stocului la pret de achizitie</td></tr>
+        <tr><td>% of Category</td><td>Ce proportie din capitalul categoriei este blocata in acest bucket</td></tr>
+        <tr><td>Stock Cover (mo)</td><td>Cate luni de stoc ai la rata actuala de vanzare. Valoare mare = suprastoc.</td></tr>
+        <tr><td>Turnover</td><td>Rotatia anuala a stocului in acest bucket</td></tr>
+        <tr><td>GMROII</td><td>Rentabilitatea capitalului investit in acest bucket</td></tr>
+        <tr><td>Sell-through</td><td>Rata de vanzare: vanzari anuale (unitati) / stoc curent</td></tr>
+        <tr><td>Capital Cost</td><td>Costul de oportunitate al capitalului blocat</td></tr>
+        <tr><td>Opp. Cost</td><td>Cat ar fi generat acest capital daca era investit in titluri din bucket A</td></tr>
+        <tr><td>Storage Cost</td><td>Costul anual de depozitare</td></tr>
+        <tr><td>Provision</td><td>Provizion contabil IAS 2 necesar pentru acest bucket</td></tr>
+        <tr><td>Drag on Turnover</td><td>Cu cat ar creste rotatia portofoliului daca ai elimina acest bucket. Valoare pozitiva = acest bucket trage performanta in jos.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 6 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s6">
+  <div class="step-header">
+    <div class="step-number">6</div>
+    <h2>Matricea de aging (Category &times; Bucket)</h2>
+  </div>
+  <p class="step-description">
+    Cand ai selectat „All Categories", sub cardurile sumar apare o matrice care arata capitalul blocat pe fiecare intersectie categorie-bucket.
+  </p>
+
+  <div class="callout">
+    <strong>Citirea matricei:</strong> Fiecare celula arata cat capital este blocat in acea combinatie. De exemplu, daca celula „Fiction / D" arata 500&euro;, inseamna ca ai 500&euro; investiti in titluri de fictiune care nu s-au vandut de peste 2 ani.
+  </div>
+
+  <div class="callout green">
+    <strong>Click pe orice celula</strong> pentru a vedea un panou detaliat cu toate metricile pentru acea intersectie: titluri, unitati, capital, turnover, GMROII, sell-through, costuri, provizion si lista titlurilor individuale.
+  </div>
+
+  <div class="tip-box">
+    <strong>Unde sa te uiti mai intai:</strong> Coloana D (stoc mort) si randul TOTAL. Categoriile cu cel mai mult capital in D sunt prioritatea numarul 1 pentru lichidare.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 7 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s7">
+  <div class="step-header">
+    <div class="step-number">7</div>
+    <h2>Tabelul de detalii per titlu</h2>
+  </div>
+  <p class="step-description">
+    Tabelul „Title Detail" afiseaza fiecare titlu individual cu toate metricile calculate.
+  </p>
+
+  <div class="callout">
+    <strong>Filtrare si cautare:</strong> Foloseste campul de cautare (ISBN sau titlu), filtrul de bucket (A/B/C/D) si filtrul de categorie pentru a izola rapid titlurile de interes. Toate filtrele se combina.
+  </div>
+
+  <div class="callout purple">
+    <strong>Sortare:</strong> Click pe orice header de coloana pentru a sorta. Click din nou pe aceeasi coloana pentru a inversa ordinea. Default: sortat descrescator dupa Aging (zile).
+  </div>
+
+  <div class="callout green">
+    <strong>Codificarea culorilor:</strong> Fiecare rand are un border stang colorat pe bucket: <span class="bucket bucket-a">verde</span> = A, <span class="bucket bucket-b">galben</span> = B, <span class="bucket bucket-c">portocaliu</span> = C, <span class="bucket bucket-d">rosu</span> = D.
+  </div>
+
+  <div class="callout orange">
+    <strong>Footer-ul TOTAL</strong> arata agregatele: total stoc, total capital blocat, total provizion, total marja anuala. Se actualizeaza la filtrare.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 8 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s8">
+  <div class="step-header">
+    <div class="step-number">8</div>
+    <h2>Simulatorul de lichidare</h2>
+  </div>
+  <p class="step-description">
+    Simuleaza vanzarea stocului vechi la discount si vezi impactul asupra portofoliului. Se gaseste in ultima sectiune a paginii de analiza.
+  </p>
+
+  <div class="callout">
+    <strong>Cum functioneaza:</strong> Pentru fiecare bucket, setezi un discount de lichidare (%) cu slider-ul. Discount-ul este <strong>limitat automat</strong> la marja titlului &mdash; nu se poate vinde sub pretul de achizitie.
+  </div>
+
+  <div class="callout orange">
+    <strong>Exemplu:</strong> Daca setezi 30% discount pe bucket D, iar un titlu are marja de 40% (adica pretul de vanzare este cu 40% peste cost), se va aplica discountul de 30%. Dar daca un alt titlu are marja de doar 20%, discountul efectiv va fi 20% (limitat la marja titlului).
+  </div>
+
+  <div class="info-card">
+    <h3>Rezultatele simularii</h3>
+    <table class="param-table">
+      <thead>
+        <tr><th>Indicator</th><th>Ce arata</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Capital Recovered</td>
+          <td>Suma recuperata din vanzarea stocului cu discount. Aceasta suma <strong>revine in cash</strong> si poate fi reinvestita in titluri performante.</td>
+        </tr>
+        <tr>
+          <td>Remaining Capital</td>
+          <td>Capitalul ramas blocat in stoc dupa lichidare, cu numarul de titluri ramase.</td>
+        </tr>
+        <tr>
+          <td>New Turnover</td>
+          <td>Noua rotatie a portofoliului dupa eliminarea titlurilor lichidate. Compara cu valoarea „was" pentru a vedea imbunatatirea.</td>
+        </tr>
+        <tr>
+          <td>New GMROII</td>
+          <td>Noul GMROII al portofoliului. <strong>Daca creste semnificativ, lichidarea este justificata financiar</strong> &mdash; portofoliul ramas lucreaza mai eficient.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout purple">
+    <strong>Reactioneaza la selectia categoriei:</strong> Simulatorul de lichidare tine cont de categoria selectata in „Category Analysis". Daca ai selectat o categorie specifica, simularea se face doar pe titlurile din acea categorie. Selectand „All Categories", se simuleaza pentru intregul portofoliu.
+  </div>
+
+  <div class="tip-box">
+    <strong>Strategia recomandata:</strong> Incepe cu discount-ul pe bucket D (stoc mort), apoi C. Observa cum creste GMROII-ul portofoliului. Capitalul recuperat poate fi reinvestit in titluri din bucket A, amplificand efectul.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 9 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s9">
+  <div class="step-header">
+    <div class="step-number">9</div>
+    <h2>Interpretarea fiecarui parametru</h2>
+  </div>
+  <p class="step-description">
+    Referinta completa a tuturor parametrilor din tabelul de titluri, cu formule si interpretare.
+  </p>
+
+  <table class="param-table">
+    <thead>
+      <tr><th>Parametru</th><th>Formula</th><th>Ce inseamna si cum se interpreteaza</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Retail Price</td>
+        <td>&mdash;</td>
+        <td>Pretul la care vinzi cartea clientului final. Baza de calcul a marjei.</td>
+      </tr>
+      <tr>
+        <td>Purchase Price</td>
+        <td>&mdash;</td>
+        <td>Pretul pe care l-ai platit furnizorului. Baza de calcul a capitalului blocat.</td>
+      </tr>
+      <tr>
+        <td>Margin %</td>
+        <td><code>(Retail - Purchase) / Retail</code></td>
+        <td>Marja bruta ca procent din pretul de vanzare. O marja de 40% inseamna ca din fiecare 10&euro; vanduti, 4&euro; sunt castig brut. <strong>Nu confunda cu adaosul comercial</strong> (markup), care se calculeaza pe costul de achizitie.</td>
+      </tr>
+      <tr>
+        <td>Sales/Month</td>
+        <td>&mdash;</td>
+        <td>Rata medie de vanzare lunara. O valoare de 0.4 = se vinde 1 exemplar la 2.5 luni. <strong>Titlurile cu Sales/Month foarte mica si stoc mare = problema.</strong></td>
+      </tr>
+      <tr>
+        <td>Aging (days)</td>
+        <td>Zile de la ultima vanzare (sau achizitie)</td>
+        <td>Cat de „batran" este stocul. <strong>Cel mai important parametru de input</strong> &mdash; determina bucket-ul si toate calculele de cost.</td>
+      </tr>
+      <tr>
+        <td>Bucket</td>
+        <td>A / B / C / D</td>
+        <td>Clasificarea automata bazata pe aging. Vezi sectiunea 3 pentru detalii.</td>
+      </tr>
+      <tr>
+        <td>Capital Blocked</td>
+        <td><code>CurrentStock &times; PurchasePrice</code></td>
+        <td>Cati bani ai imobilizati in acest titlu. <strong>Capital mare + bucket D = problema urgenta.</strong></td>
+      </tr>
+      <tr>
+        <td>Provision (IAS 2)</td>
+        <td><code>Capital &times; (1 - DepreciationFactor)</code></td>
+        <td>Cat trebuie sa provizionezi contabil. Bucket A = 0 (valoare integrala), Bucket D la 40% = provizionezi 60% din capital. <strong>Aceasta suma reduce profitul contabil.</strong></td>
+      </tr>
+      <tr>
+        <td>Annual Margin</td>
+        <td><code>Sales/Month &times; 12 &times; (Retail - Purchase)</code></td>
+        <td>Marja bruta anuala generata de acest titlu daca rata de vanzare se mentine. Un titlu cu marja anuala mare dar aging mare inseamna ca vanzarile recente nu reflecta stocul acumulat.</td>
+      </tr>
+      <tr>
+        <td>GMROII</td>
+        <td><code>Annual Margin / Capital Blocked</code></td>
+        <td>Indicatorul central. Cati euro de marja genereaza fiecare euro investit in acest titlu pe an. Combina eficienta marjei cu viteza de vanzare.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info-card">
+    <h3>Scala GMROII</h3>
+    <div class="scale-bar">
+      <div style="background:#dc2626;">< 1</div>
+      <div style="background:#ea580c;">1 &ndash; 2</div>
+      <div style="background:#16a34a;">2 &ndash; 4</div>
+      <div style="background:#0d6e2d;">4+</div>
+    </div>
+
+    <div class="decision-grid">
+      <div class="decision-card" style="border-color:#fca5a5;background:#fff5f5;">
+        <h4 style="color:#dc2626;">GMROII &lt; 1 &mdash; Sub-performant</h4>
+        <p>Fiecare euro investit in acest titlu genereaza mai putin de 1 euro de marja pe an. <strong>Pierzi bani</strong> &mdash; capitalul ar fi mai bine investit altundeva.</p>
+        <div class="action" style="color:#dc2626;">Actiune: Lichideaza, returneaza la furnizor, sau nu mai reaproviziona.</div>
+      </div>
+      <div class="decision-card" style="border-color:#fed7aa;background:#fff7ed;">
+        <h4 style="color:#ea580c;">GMROII 1 &ndash; 2 &mdash; Acceptabil</h4>
+        <p>Genereaza profit, dar modest. Capitalul lucreaza, dar nu la capacitate maxima.</p>
+        <div class="action" style="color:#ea580c;">Actiune: Monitorizeaza. Daca scade spre 1, considera reducerea stocului.</div>
+      </div>
+      <div class="decision-card" style="border-color:#86efac;background:#f0fdf4;">
+        <h4 style="color:#16a34a;">GMROII 2 &ndash; 4 &mdash; Bun</h4>
+        <p>Titlu sanatos. Fiecare euro investit genereaza 2-4 euro de marja pe an.</p>
+        <div class="action" style="color:#16a34a;">Actiune: Mentine stocul optim. Evita suprastocarea.</div>
+      </div>
+      <div class="decision-card" style="border-color:#4ade80;background:#ecfdf5;">
+        <h4 style="color:#0d6e2d;">GMROII 4+ &mdash; Excelent</h4>
+        <p>Titlu „star" &mdash; capitalul lucreaza extrem de eficient.</p>
+        <div class="action" style="color:#0d6e2d;">Actiune: Asigura-te ca ai stoc suficient. Promoveaza activ.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <strong>Atentie la combinatia Aging + GMROII:</strong> Un titlu poate avea un GMROII aparent bun dar sa fie in bucket C/D. Asta inseamna ca rata de vanzare este calculata pe baza vanzarilor recente (care pot fi sporadice), dar stocul a stat mult timp fara miscare. Verifica intotdeauna si aging-ul, nu doar GMROII-ul.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 10 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s10">
+  <div class="step-header">
+    <div class="step-number">10</div>
+    <h2>Provizionul contabil IAS 2</h2>
+  </div>
+  <p class="step-description">
+    IAS 2 (International Accounting Standard 2 &mdash; Inventories) cere ca stocurile sa fie evaluate la <strong>minimul dintre cost si valoarea neta realizabila (NRV)</strong>.
+  </p>
+
+  <div class="callout">
+    <strong>Ce este NRV?</strong> Pretul de vanzare estimat in cursul normal al afacerii, <em>minus</em> costurile necesare pentru finalizarea vanzarii. Pentru stocul vechi, NRV este semnificativ sub costul de achizitie.
+  </div>
+
+  <div class="callout orange">
+    <strong>Cum calculeaza aplicatia:</strong>
+    <br><code>Provizion = Capital blocat &times; (1 - Factor depreciere)</code>
+    <br><br>Factorii de depreciere (editabili) estimeaza ce procent din valoarea originala mai ramane:
+    <br>&bull; Bucket A: 100% &rarr; Provizion = 0% (stoc proaspat, valoare integrala)
+    <br>&bull; Bucket B: 90% &rarr; Provizion = 10%
+    <br>&bull; Bucket C: 70% &rarr; Provizion = 30%
+    <br>&bull; Bucket D: 40% &rarr; Provizion = 60%
+  </div>
+
+  <div class="callout red">
+    <strong>Impact contabil:</strong> Provizionul total (afisat in cardurile sumar din Category Analysis) trebuie <strong>inregistrat ca cheltuiala</strong> in contul de profit si pierdere. Reduce valoarea inventarului in bilant. <strong>Nu este optional</strong> &mdash; este o cerinta a standardului IAS 2. Discuta cu contabilul pentru aplicarea corecta.
+  </div>
+
+  <div class="tip-box">
+    <strong>Ajusteaza factorii realiste:</strong> Daca ai date despre preturile reale de lichidare din trecut (ex: titlurile vechi se vand la 50% din pret, nu 40%), ajusteaza factorii in consecinta. Provizionul trebuie sa reflecte realitatea pietei, nu doar un procent teoretic.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- STEP 11 -->
+<!-- ============================================================ -->
+<section class="step-section" id="s11">
+  <div class="step-header">
+    <div class="step-number">11</div>
+    <h2>Actiuni recomandate pe bucket</h2>
+  </div>
+  <p class="step-description">
+    Ghid practic de actiuni pe baza clasificarii aging.
+  </p>
+
+  <div class="decision-grid">
+    <div class="decision-card" style="border-color:var(--green);border-width:2px;">
+      <h4><span class="bucket bucket-a">A</span> Stoc activ (1-180 zile)</h4>
+      <p>Titluri cu vanzari recente. Capitalul lucreaza eficient.</p>
+      <div class="action" style="color:var(--green);">
+        &bull; Mentine stocul la nivelul optim<br>
+        &bull; Reaprovizionare conform cererii<br>
+        &bull; Monitorizeaza tendinta &mdash; daca incetineste, nu supra-comanda
+      </div>
+    </div>
+    <div class="decision-card" style="border-color:var(--yellow);border-width:2px;">
+      <h4><span class="bucket bucket-b">B</span> Stoc lent (181-360 zile)</h4>
+      <p>Ultima vanzare acum 6-12 luni. Semnal de avertizare.</p>
+      <div class="action" style="color:var(--yellow);">
+        &bull; NU mai reaproviziona<br>
+        &bull; Pune titlurile in locatii mai vizibile<br>
+        &bull; Evalueaza un discount moderat (10-15%)<br>
+        &bull; Stabileste un deadline: daca nu se vand in 3 luni, trec in plan de lichidare
+      </div>
+    </div>
+    <div class="decision-card" style="border-color:var(--orange);border-width:2px;">
+      <h4><span class="bucket bucket-c">C</span> Stoc problematic (361-720 zile)</h4>
+      <p>Nu s-a vandut de 1-2 ani. Capital blocat ineficient.</p>
+      <div class="action" style="color:var(--orange);">
+        &bull; Lichidare activa cu discount 20-40%<br>
+        &bull; Oferteaza retur la furnizor<br>
+        &bull; Evalueaza vanzarea in lot (bulk) catre alte librarii<br>
+        &bull; Inregistreaza provizionul contabil (30% din capital)
+      </div>
+    </div>
+    <div class="decision-card" style="border-color:var(--red);border-width:2px;">
+      <h4><span class="bucket bucket-d">D</span> Stoc mort (&gt;720 zile)</h4>
+      <p>Nu s-a vandut de peste 2 ani. Probabilitate foarte mica de vanzare.</p>
+      <div class="action" style="color:var(--red);">
+        &bull; Lichidare la discount maxim (50%+ din pret)<br>
+        &bull; Donatie (posibil deductibila fiscal)<br>
+        &bull; Casare (write-off) cu inregistrare contabila<br>
+        &bull; Provizion contabil 60% din capital (la factorii default)<br>
+        &bull; <strong>Prioritate absoluta</strong> &mdash; fiecare zi in plus = cost suplimentar
+      </div>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Regula de aur:</strong> Capitalul recuperat din lichidarea stocului C+D trebuie <strong>reinvestit in titluri din bucket A</strong>. Astfel, acelasi capital va genera de 3-5x mai multa marja bruta. Foloseste simulatorul de lichidare pentru a vedea impactul exact.
+  </div>
+
+  <div class="tip-box">
+    <strong>Exporta datele</strong> (butonul „Export CSV") pentru a lucra cu ele in Excel sau Google Sheets. Fisierul include toate coloanele: ISBN, titlu, categorie, bucket, capital blocat, provizion, marja anuala si GMROII.
+  </div>
+</section>
+
+</div>
+
+<div class="guide-footer">
+  Stock Aging Analyzer &mdash; Ghid de Utilizare
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Aging Analyzer</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --border: #dce1e8;
+  --text: #1a2332;
+  --muted: #5a6a7e;
+  --accent: #2563eb;
+  --accent-light: #dbeafe;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --orange: #ea580c;
+  --orange-light: #ffedd5;
+  --yellow: #ca8a04;
+  --yellow-light: #fef9c3;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --bucket-a: #16a34a;
+  --bucket-a-bg: #dcfce7;
+  --bucket-b: #ca8a04;
+  --bucket-b-bg: #fef9c3;
+  --bucket-c: #ea580c;
+  --bucket-c-bg: #ffedd5;
+  --bucket-d: #dc2626;
+  --bucket-d-bg: #fee2e2;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 24px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+.subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 24px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.card h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* Upload Zone */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 16px;
+}
+
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.upload-zone p { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.upload-zone .upload-icon { font-size: 2rem; color: var(--muted); }
+
+.upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover { background: #1d4ed8; }
+
+.status-text { color: var(--muted); font-size: 0.85rem; }
+
+/* Params row */
+.params-row {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.params-row .field label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+
+.params-row .field input,
+.params-row .field select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  background: #fff;
+}
+
+.params-row .field input:focus,
+.params-row .field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.params-row .field input[type="number"] { width: 70px; text-align: center; }
+
+/* Portfolio Summary */
+.portfolio-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.summary-card .s-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.summary-card .s-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+
+.summary-card .s-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.summary-card.highlight { border-color: var(--accent); background: linear-gradient(135deg, var(--accent-light) 0%, #fff 100%); }
+.summary-card.highlight .s-value { color: var(--accent); }
+.summary-card.positive .s-value { color: var(--green); }
+.summary-card.negative .s-value { color: var(--red); }
+.summary-card.warning .s-value { color: var(--orange); }
+
+/* Category selector */
+.category-selector {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.cat-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.cat-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Search & filter bar */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--card);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+.search-input::placeholder { color: var(--muted); }
+
+.filter-select {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  background: var(--card);
+  color: var(--text);
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* Tables */
+.table-wrapper { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.summary-table thead { position: sticky; top: 0; z-index: 10; }
+.summary-table tfoot { position: sticky; bottom: 0; z-index: 10; }
+.summary-table tfoot td {
+  padding: 10px 12px;
+  border-top: 2px solid var(--border);
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.summary-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  background: var(--card);
+}
+
+.summary-table th:hover { color: var(--accent); }
+.summary-table th .sort-arrow { margin-left: 4px; font-size: 0.6rem; }
+
+.summary-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.summary-table td:nth-child(2) {
+  white-space: normal;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-table tbody tr.data-row { transition: background 0.1s; }
+.summary-table tbody tr.data-row:hover { background: #f0f4ff; }
+
+.summary-table tbody tr.bucket-a { border-left: 3px solid var(--bucket-a); }
+.summary-table tbody tr.bucket-b { border-left: 3px solid var(--bucket-b); }
+.summary-table tbody tr.bucket-c { border-left: 3px solid var(--bucket-c); }
+.summary-table tbody tr.bucket-d { border-left: 3px solid var(--bucket-d); }
+
+.bucket-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.bucket-tag-a { background: var(--bucket-a-bg); color: var(--bucket-a); }
+.bucket-tag-b { background: var(--bucket-b-bg); color: var(--bucket-b); }
+.bucket-tag-c { background: var(--bucket-c-bg); color: var(--bucket-c); }
+.bucket-tag-d { background: var(--bucket-d-bg); color: var(--bucket-d); }
+
+/* Matrix table */
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.matrix-table th, .matrix-table td {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  text-align: right;
+}
+
+.matrix-table th {
+  background: var(--bg);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.matrix-table th:first-child { text-align: left; }
+.matrix-table td:first-child { text-align: left; font-weight: 600; }
+.matrix-table tr:last-child td { font-weight: 700; background: var(--bg); }
+
+.matrix-table td.clickable { cursor: pointer; transition: background 0.15s; }
+.matrix-table td.clickable:hover { background: var(--accent-light); }
+
+/* Bucket detail table */
+.bucket-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.bucket-detail-table th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bucket-detail-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+
+/* Liquidation simulator */
+.liq-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.liq-bucket-control {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #f8fafc;
+}
+
+.liq-bucket-control .liq-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.liq-bucket-control .slider-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.liq-bucket-control input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.liq-bucket-control input[type="number"] {
+  width: 60px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.liq-bucket-control input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.liq-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+/* Cell detail modal */
+.cell-detail-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell-detail-panel {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.cell-detail-panel h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.cell-detail-panel .close-btn {
+  float: right;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.cell-detail-panel .close-btn:hover { color: var(--text); }
+
+.detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.detail-metrics .metric-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.detail-metrics .metric-card .metric-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.detail-metrics .metric-card .metric-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hidden { display: none; }
+
+/* Dashboard layout with sticky sidebar */
+.dashboard-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  align-self: flex-start;
+}
+
+.sidebar .category-selector {
+  flex-direction: column;
+  margin-bottom: 0;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.sidebar .cat-btn {
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+}
+
+.sidebar .cat-btn.active {
+  border-left: 3px solid #fff;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .portfolio-summary { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .liq-controls { grid-template-columns: 1fr; }
+  .dashboard-layout { flex-direction: column; }
+  .sidebar { width: 100%; position: static; }
+  .sidebar .category-selector { flex-direction: row; flex-wrap: wrap; max-height: none; }
+  .sidebar .cat-btn { width: auto; border-radius: 20px; }
+}
+
+@media (max-width: 600px) {
+  body { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Stock Aging Analyzer</h1>
+<p class="subtitle">Analyze stock aging, calculate the cost of slow-moving/dead stock, and simulate liquidation scenarios &mdash; <a href="ghid-utilizare.html" target="_blank" style="display:inline-block;margin-left:8px;padding:4px 12px;background:var(--accent);color:#fff;border-radius:5px;text-decoration:none;font-weight:600;font-size:0.82rem;">Ghid de Utilizare</a></p>
+
+<!-- UPLOAD SECTION -->
+<div class="card">
+  <h2>Upload Data</h2>
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">&#128196;</div>
+    <p>Drag &amp; drop a CSV file here, or click to browse</p>
+    <input type="file" id="fileInput" accept=".csv" style="display:none;">
+  </div>
+  <details style="margin-bottom:16px;font-size:0.84rem;line-height:1.6;">
+    <summary style="cursor:pointer;font-weight:600;color:var(--accent);font-size:0.82rem;">CSV file format requirements</summary>
+    <div style="margin-top:10px;padding:14px;background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius);">
+      <p style="margin-bottom:8px;">The CSV file must contain a <strong>header row</strong> followed by data rows with <strong>9 columns</strong>:</p>
+      <pre style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:0.8rem;overflow-x:auto;margin-bottom:10px;"><code>ISBN, Title, Category, Retail Price, Purchase Price, Current Stock, Sales/Month, Last Sale Date, Last Purchase Date
+978-3-551-55711-3,Harry Potter 1,Fiction,24.99,14.99,8,6.5,106,273
+978-3-442-15494-9,Sapiens,Science,15.00,9.00,3,0.9,300,520</code></pre>
+      <table style="width:100%;border-collapse:collapse;font-size:0.8rem;margin-bottom:8px;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="text-align:left;padding:6px 8px;color:var(--muted);font-size:0.7rem;text-transform:uppercase;">Column</th>
+            <th style="text-align:left;padding:6px 8px;color:var(--muted);font-size:0.7rem;text-transform:uppercase;">Type</th>
+            <th style="text-align:left;padding:6px 8px;color:var(--muted);font-size:0.7rem;text-transform:uppercase;">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">ISBN</td><td style="padding:5px 8px;">Text</td><td style="padding:5px 8px;">Unique identifier (ISBN, SKU, or any code)</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Title</td><td style="padding:5px 8px;">Text</td><td style="padding:5px 8px;">Book title</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Category</td><td style="padding:5px 8px;">Text</td><td style="padding:5px 8px;">Product category (e.g. Fiction, History, Science)</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Retail Price</td><td style="padding:5px 8px;">Number</td><td style="padding:5px 8px;">Selling price per copy</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Purchase Price</td><td style="padding:5px 8px;">Number</td><td style="padding:5px 8px;">Cost per copy paid to supplier</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Current Stock</td><td style="padding:5px 8px;">Integer</td><td style="padding:5px 8px;">Copies currently on hand</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Sales/Month</td><td style="padding:5px 8px;">Number</td><td style="padding:5px 8px;">Average monthly sales rate</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:5px 8px;font-weight:600;">Last Sale Date</td><td style="padding:5px 8px;">Number or Date</td><td style="padding:5px 8px;">Days since last sale (e.g. <code>106</code>) or a date (YYYY-MM-DD, DD/MM/YYYY, DD.MM.YYYY). Leave empty if never sold.</td></tr>
+          <tr><td style="padding:5px 8px;font-weight:600;">Last Purchase Date</td><td style="padding:5px 8px;">Number or Date</td><td style="padding:5px 8px;">Days since last purchase (e.g. <code>273</code>) or a date. Used as fallback if no sale recorded.</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.78rem;color:var(--muted);">Separator: comma (<code>,</code>) or semicolon (<code>;</code>) &mdash; detected automatically.</p>
+    </div>
+  </details>
+  <div class="upload-actions">
+    <button class="btn btn-primary" id="btnSample">Load Sample Data</button>
+    <button class="btn" id="btnExport" disabled>Export CSV</button>
+    <div style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;">
+      <label for="globalCurrency" style="font-size:0.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;">Currency:</label>
+      <select id="globalCurrency" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;background:#fff;">
+        <option value="EUR" selected>EUR (&euro;)</option>
+        <option value="USD">USD ($)</option>
+        <option value="GBP">GBP (&pound;)</option>
+        <option value="RON">RON (lei)</option>
+      </select>
+    </div>
+    <span class="status-text" id="statusText">No data loaded</span>
+  </div>
+  <div class="params-row">
+    <div class="field">
+      <label for="paramCapitalRate">Annual Capital Cost Rate (%)</label>
+      <input type="number" id="paramCapitalRate" min="0" max="100" step="0.5" value="8">
+    </div>
+    <div class="field">
+      <label for="paramStorageCost">Storage Cost / Unit / Month</label>
+      <input type="number" id="paramStorageCost" min="0" max="100" step="0.01" value="0">
+    </div>
+    <div class="field">
+      <label for="paramDepA">Depreciation A (%)</label>
+      <input type="number" id="paramDepA" min="0" max="100" step="1" value="100">
+    </div>
+    <div class="field">
+      <label for="paramDepB">Depreciation B (%)</label>
+      <input type="number" id="paramDepB" min="0" max="100" step="1" value="90">
+    </div>
+    <div class="field">
+      <label for="paramDepC">Depreciation C (%)</label>
+      <input type="number" id="paramDepC" min="0" max="100" step="1" value="70">
+    </div>
+    <div class="field">
+      <label for="paramDepD">Depreciation D (%)</label>
+      <input type="number" id="paramDepD" min="0" max="100" step="1" value="40">
+    </div>
+  </div>
+</div>
+
+<!-- LEXICON -->
+<details class="card" style="cursor:default;">
+  <summary style="cursor:pointer;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;">Lexicon &mdash; Parameter Definitions</summary>
+  <div style="margin-top:12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+    <label for="lexiconLang" style="font-size:0.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;">Language:</label>
+    <select id="lexiconLang" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;background:#fff;">
+      <option value="ro">Rom&acirc;n&atilde;</option>
+      <option value="en" selected>English</option>
+    </select>
+  </div>
+  <div id="lexiconContent" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:12px 24px;font-size:0.84rem;line-height:1.6;"></div>
+</details>
+
+<!-- ALL ANALYSIS SECTIONS -->
+<div id="analysisSection" class="hidden">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="card" style="padding:14px;">
+        <h2 style="margin-bottom:12px;">Categories</h2>
+        <div class="category-selector" id="categorySelector"></div>
+      </div>
+    </aside>
+    <div class="main-content">
+
+      <!-- PARETO -->
+      <div class="card">
+        <h2 id="paretoHeading">Capital vs Margin by Bucket</h2>
+        <div id="paretoChart"></div>
+      </div>
+
+      <!-- CATEGORY VIEW -->
+      <div class="card">
+        <h2>Category Analysis</h2>
+        <div id="categorySummaryCards" class="portfolio-summary" style="margin-bottom:20px;"></div>
+        <div id="agingMatrixSection"></div>
+        <div id="bucketDetailSection" style="margin-top:20px;"></div>
+      </div>
+
+      <!-- TITLE DETAIL TABLE -->
+      <div class="card">
+        <h2>Title Detail</h2>
+        <div class="filter-bar">
+          <input type="text" class="search-input" id="searchInput" placeholder="Search by ISBN or title...">
+          <select class="filter-select" id="filterBucket">
+            <option value="">All Buckets</option>
+            <option value="A">A &mdash; Active (1-180d)</option>
+            <option value="B">B &mdash; Slow (181-360d)</option>
+            <option value="C">C &mdash; Problematic (361-720d)</option>
+            <option value="D">D &mdash; Dead (&gt;720d)</option>
+          </select>
+          <select class="filter-select" id="filterCategory"></select>
+        </div>
+        <div class="table-wrapper">
+          <table class="summary-table">
+            <thead><tr id="titleTableHead"></tr></thead>
+            <tbody id="titleTableBody"></tbody>
+            <tfoot id="titleTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- LIQUIDATION SIMULATOR -->
+      <div class="card">
+        <h2>Liquidation Simulator</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">Set a liquidation discount per bucket. Discount is capped at title margin (cannot sell below purchase price).</p>
+        <div class="liq-controls" id="liqControls"></div>
+        <div class="liq-results" id="liqResults"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Cell detail overlay -->
+<div id="cellDetailOverlay" class="cell-detail-overlay hidden" style="display:none;"></div>
+
+<script>
+(function() {
+
+  // ========== STATE ==========
+  let titles = [];
+  let selectedCategory = '';  // '' = All Categories
+  let sortCol = 'agingDays';
+  let sortAsc = false;
+  let searchQuery = '';
+  let filterBucket = '';
+  let filterCategoryDetail = '';
+  let searchDebounceTimer = null;
+  const TODAY = new Date();
+
+  // ========== PARAMS ==========
+  function getParams() {
+    return {
+      capitalRate: (parseFloat(document.getElementById('paramCapitalRate').value) || 8) / 100,
+      storageCost: parseFloat(document.getElementById('paramStorageCost').value) || 0,
+      depFactors: {
+        A: (parseFloat(document.getElementById('paramDepA').value) || 100) / 100,
+        B: (parseFloat(document.getElementById('paramDepB').value) || 90) / 100,
+        C: (parseFloat(document.getElementById('paramDepC').value) || 70) / 100,
+        D: (parseFloat(document.getElementById('paramDepD').value) || 40) / 100
+      }
+    };
+  }
+
+  // ========== DOM REFS ==========
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const btnSample = document.getElementById('btnSample');
+  const btnExport = document.getElementById('btnExport');
+  const statusText = document.getElementById('statusText');
+  const globalCurrency = document.getElementById('globalCurrency');
+  const analysisSection = document.getElementById('analysisSection');
+  const categorySelector = document.getElementById('categorySelector');
+  const categorySummaryCards = document.getElementById('categorySummaryCards');
+  const agingMatrixSection = document.getElementById('agingMatrixSection');
+  const bucketDetailSection = document.getElementById('bucketDetailSection');
+  const paretoChart = document.getElementById('paretoChart');
+  const liqControls = document.getElementById('liqControls');
+  const liqResults = document.getElementById('liqResults');
+  const titleTableHead = document.getElementById('titleTableHead');
+  const titleTableBody = document.getElementById('titleTableBody');
+  const titleTableFoot = document.getElementById('titleTableFoot');
+  const searchInput = document.getElementById('searchInput');
+  const filterBucketEl = document.getElementById('filterBucket');
+  const filterCategoryEl = document.getElementById('filterCategory');
+  const cellDetailOverlay = document.getElementById('cellDetailOverlay');
+
+  const currencySymbols = { EUR: '\u20ac', USD: '$', GBP: '\u00a3', RON: 'lei' };
+  function cs() { return currencySymbols[globalCurrency.value] || '\u20ac'; }
+  function fmtN(n, decimals) {
+    if (isNaN(n) || !isFinite(n)) return '0';
+    return n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function fmtPct(n) { return (n * 100).toFixed(1) + '%'; }
+
+  // ========== DATE / DAYS PARSING ==========
+  // Accepts either a date string (YYYY-MM-DD, DD/MM/YYYY, DD.MM.YYYY)
+  // or a plain number = days since today (e.g. 30 means "30 days ago").
+  // Returns { days: <number> } for numeric input or { date: <Date> } for date input, or null.
+  function parseDateOrDays(str) {
+    if (!str || str.trim() === '') return null;
+    str = str.trim();
+    // Plain number → days since today
+    if (/^\d+$/.test(str)) {
+      return { days: parseInt(str) };
+    }
+    // YYYY-MM-DD
+    let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) return { date: new Date(parseInt(m[1]), parseInt(m[2]) - 1, parseInt(m[3])) };
+    // DD/MM/YYYY
+    m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) return { date: new Date(parseInt(m[3]), parseInt(m[2]) - 1, parseInt(m[1])) };
+    // DD.MM.YYYY
+    m = str.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (m) return { date: new Date(parseInt(m[3]), parseInt(m[2]) - 1, parseInt(m[1])) };
+    return null;
+  }
+
+  // Convert parsed result to days-ago number
+  function toDays(parsed) {
+    if (!parsed) return null;
+    if (parsed.days !== undefined) return parsed.days;
+    if (parsed.date) {
+      const diff = Math.floor((TODAY - parsed.date) / (1000 * 60 * 60 * 24));
+      return Math.max(0, diff);
+    }
+    return null;
+  }
+
+  // ========== AGING & BUCKET ==========
+  function calcAgingDays(lastSaleDays, lastPurchaseDays) {
+    const ref = lastSaleDays != null ? lastSaleDays : lastPurchaseDays;
+    if (ref == null) return 999;
+    return Math.max(0, ref);
+  }
+
+  function classifyBucket(agingDays) {
+    if (agingDays <= 180) return 'A';
+    if (agingDays <= 360) return 'B';
+    if (agingDays <= 720) return 'C';
+    return 'D';
+  }
+
+  function bucketLabel(b) {
+    const labels = { A: 'Active (1-180d)', B: 'Slow (181-360d)', C: 'Problematic (361-720d)', D: 'Dead (>720d)' };
+    return labels[b] || b;
+  }
+
+  function bucketTagHTML(b) {
+    return '<span class="bucket-tag bucket-tag-' + b.toLowerCase() + '">' + b + '</span>';
+  }
+
+  // ========== CORE GROUP METRICS ==========
+  function calcGroupMetrics(group, allTitles) {
+    const params = getParams();
+    const titlesCount = group.length;
+    const totalUnits = group.reduce((s, t) => s + t.currentStock, 0);
+    const capitalBlocked = group.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+    const totalCapital = allTitles.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+    const pctOfTotal = totalCapital > 0 ? capitalBlocked / totalCapital : 0;
+    const totalSalesPerMonth = group.reduce((s, t) => s + t.salesPerMonth, 0);
+    const stockCoverMonths = totalSalesPerMonth > 0 ? totalUnits / totalSalesPerMonth : Infinity;
+
+    // Annualized turnover
+    const annualSalesAtCost = group.reduce((s, t) => s + t.salesPerMonth * 12 * t.purchasePrice, 0);
+    const annualizedTurnover = capitalBlocked > 0 ? annualSalesAtCost / capitalBlocked : 0;
+
+    // GMROII
+    const annualMargin = group.reduce((s, t) => {
+      const margin = t.retailPrice - t.purchasePrice;
+      return s + t.salesPerMonth * 12 * margin;
+    }, 0);
+    const gmroii = capitalBlocked > 0 ? annualMargin / capitalBlocked : 0;
+
+    // Sell-through rate
+    const annualSalesUnits = totalSalesPerMonth * 12;
+    const sellThroughRate = totalUnits > 0 ? annualSalesUnits / totalUnits : 0;
+
+    // Cost analysis
+    const capitalOpportunityCost = capitalBlocked * params.capitalRate;
+    const storageCostAnnual = totalUnits * params.storageCost * 12;
+
+    // Provision (IAS 2)
+    const provision = group.reduce((s, t) => {
+      const factor = params.depFactors[t.bucket] || 1;
+      return s + t.currentStock * t.purchasePrice * (1 - factor);
+    }, 0);
+
+    // Average days of capital immobilization
+    const weightedAgingDays = group.reduce((s, t) => s + t.purchasePrice * t.currentStock * t.agingDays, 0);
+    const avgCapitalImmobilizationDays = capitalBlocked > 0 ? weightedAgingDays / capitalBlocked : 0;
+
+    return {
+      titlesCount, totalUnits, capitalBlocked, pctOfTotal, stockCoverMonths,
+      annualizedTurnover, gmroii, sellThroughRate, annualMargin,
+      capitalOpportunityCost, storageCostAnnual, provision,
+      avgCapitalImmobilizationDays, totalSalesPerMonth
+    };
+  }
+
+  // ========== OPPORTUNITY COST (GMROII benchmark) ==========
+  function calcOpportunityCostBenchmark(groupCapital, bucketATitles, allTitles) {
+    const bucketAMetrics = calcGroupMetrics(bucketATitles, allTitles);
+    const gmroiiA = bucketAMetrics.gmroii;
+    return groupCapital * gmroiiA;
+  }
+
+  // ========== PORTFOLIO IMPACT ==========
+  function calcPortfolioImpact(allTitles) {
+    const allMetrics = calcGroupMetrics(allTitles, allTitles);
+    const withoutCD = allTitles.filter(t => t.bucket === 'A' || t.bucket === 'B');
+    const cleanedMetrics = calcGroupMetrics(withoutCD, allTitles);
+    return {
+      realTurnover: allMetrics.annualizedTurnover,
+      cleanedTurnover: cleanedMetrics.annualizedTurnover,
+      realGmroii: allMetrics.gmroii,
+      cleanedGmroii: cleanedMetrics.gmroii,
+      longTailCapital: allTitles.filter(t => t.bucket === 'C' || t.bucket === 'D')
+        .reduce((s, t) => s + t.currentStock * t.purchasePrice, 0),
+      longTailPct: (() => {
+        const total = allTitles.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+        const cd = allTitles.filter(t => t.bucket === 'C' || t.bucket === 'D')
+          .reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+        return total > 0 ? cd / total : 0;
+      })()
+    };
+  }
+
+  // ========== DRAG CALCULATION ==========
+  function calcDrag(allTitles, bucketToRemove) {
+    const allMetrics = calcGroupMetrics(allTitles, allTitles);
+    const without = allTitles.filter(t => t.bucket !== bucketToRemove);
+    if (without.length === 0) return 0;
+    const withoutMetrics = calcGroupMetrics(without, allTitles);
+    return withoutMetrics.annualizedTurnover - allMetrics.annualizedTurnover;
+  }
+
+  // ========== LIQUIDATION ==========
+  function calcLiquidation(allTitles, discounts) {
+    // discounts = { A: 0, B: 0, C: 0.1, D: 0.3 }
+    let capitalRecovered = 0;
+    const liquidatedISBNs = new Set();
+
+    allTitles.forEach(t => {
+      const discount = discounts[t.bucket] || 0;
+      if (discount <= 0) return;
+      const titleMargin = (t.retailPrice - t.purchasePrice) / t.retailPrice;
+      const effectiveDiscount = Math.min(discount, titleMargin);
+      if (effectiveDiscount <= 0) return;
+      const revenue = t.currentStock * t.retailPrice * (1 - effectiveDiscount);
+      capitalRecovered += revenue;
+      liquidatedISBNs.add(t.isbn);
+    });
+
+    const remaining = allTitles.filter(t => !liquidatedISBNs.has(t.isbn) || (discounts[t.bucket] || 0) <= 0);
+    const remainingForCalc = allTitles.filter(t => {
+      const discount = discounts[t.bucket] || 0;
+      if (discount <= 0) return true;
+      const titleMargin = (t.retailPrice - t.purchasePrice) / t.retailPrice;
+      return Math.min(discount, titleMargin) <= 0;
+    });
+
+    const newMetrics = calcGroupMetrics(remainingForCalc, remainingForCalc);
+
+    return {
+      capitalRecovered,
+      newTurnover: newMetrics.annualizedTurnover,
+      newGmroii: newMetrics.gmroii,
+      remainingTitles: remainingForCalc.length,
+      remainingCapital: newMetrics.capitalBlocked
+    };
+  }
+
+  // ========== CSV PARSING ==========
+  function splitCSVLine(line, sep) {
+    const fields = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < line.length && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          current += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === sep) {
+          fields.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+    }
+    fields.push(current.trim());
+    return fields;
+  }
+
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const header = lines[0].toLowerCase();
+    const startIdx = (header.includes('isbn') || header.includes('price') || header.includes('stock') || header.includes('title') || header.includes('category')) ? 1 : 0;
+
+    const parsed = [];
+    for (let i = startIdx; i < lines.length; i++) {
+      const parts = splitCSVLine(lines[i], sep);
+      if (parts.length < 9) continue;
+
+      const isbn = parts[0];
+      const title = parts[1];
+      const category = parts[2] || 'Uncategorized';
+      const retailPrice = parseFloat(parts[3]) || 0;
+      const purchasePrice = parseFloat(parts[4]) || 0;
+      const currentStock = parseInt(parts[5]) || 0;
+      const salesPerMonth = parseFloat(parts[6]) || 0;
+      const lastSaleDays = toDays(parseDateOrDays(parts[7]));
+      const lastPurchaseDays = toDays(parseDateOrDays(parts[8]));
+
+      if (retailPrice <= 0 || purchasePrice <= 0) continue;
+      if (currentStock <= 0) continue;
+
+      const margin = (retailPrice - purchasePrice) / retailPrice;
+      const agingDays = calcAgingDays(lastSaleDays, lastPurchaseDays);
+      const bucket = classifyBucket(agingDays);
+
+      parsed.push({
+        isbn, title, category, retailPrice, purchasePrice, currentStock,
+        salesPerMonth, lastSaleDays, lastPurchaseDays,
+        margin, agingDays, bucket
+      });
+    }
+
+    if (parsed.length === 0) throw new Error('No valid data rows found in CSV.');
+    return parsed;
+  }
+
+  // ========== SAMPLE DATA ==========
+  function getSampleData() {
+    // lastSaleDays / lastPurchaseDays = days since today
+    const data = [
+      // Fiction - varied aging
+      { isbn: '978-3-551-55711-3', title: 'Harry Potter 1', category: 'Fiction', retailPrice: 24.99, purchasePrice: 14.99, currentStock: 8, salesPerMonth: 6.5, lastSaleDays: 106, lastPurchaseDays: 273 },
+      { isbn: '978-3-596-52206-2', title: 'The Alchemist', category: 'Fiction', retailPrice: 12.00, purchasePrice: 7.20, currentStock: 5, salesPerMonth: 3.5, lastSaleDays: 163, lastPurchaseDays: 357 },
+      { isbn: '978-3-442-74231-1', title: 'The Shadow of the Wind', category: 'Fiction', retailPrice: 14.99, purchasePrice: 8.99, currentStock: 12, salesPerMonth: 0.4, lastSaleDays: 547, lastPurchaseDays: 776 },
+      { isbn: '978-3-257-24561-0', title: 'Steppenwolf', category: 'Fiction', retailPrice: 10.00, purchasePrice: 6.00, currentStock: 6, salesPerMonth: 0.2, lastSaleDays: 995, lastPurchaseDays: 1216 },
+      { isbn: '978-3-518-46814-5', title: 'Demian', category: 'Fiction', retailPrice: 9.00, purchasePrice: 5.40, currentStock: 4, salesPerMonth: 0.1, lastSaleDays: 1294, lastPurchaseDays: 1552 },
+
+      // History
+      { isbn: '978-3-406-73521-8', title: 'Sapiens', category: 'History', retailPrice: 15.00, purchasePrice: 9.00, currentStock: 6, salesPerMonth: 2.6, lastSaleDays: 90, lastPurchaseDays: 198 },
+      { isbn: '978-3-423-34869-1', title: 'Guns Germs and Steel', category: 'History', retailPrice: 13.00, purchasePrice: 7.80, currentStock: 4, salesPerMonth: 1.3, lastSaleDays: 259, lastPurchaseDays: 415 },
+      { isbn: '978-3-596-19639-3', title: 'The Silk Roads', category: 'History', retailPrice: 16.00, purchasePrice: 9.60, currentStock: 10, salesPerMonth: 0.2, lastSaleDays: 650, lastPurchaseDays: 882 },
+      { isbn: '978-3-406-66049-7', title: 'A Short History of Nearly Everything', category: 'History', retailPrice: 12.00, purchasePrice: 7.20, currentStock: 7, salesPerMonth: 0.1, lastSaleDays: 1146, lastPurchaseDays: 1355 },
+
+      // Science
+      { isbn: '978-3-499-63238-5', title: 'A Brief History of Time', category: 'Science', retailPrice: 11.00, purchasePrice: 6.60, currentStock: 3, salesPerMonth: 2.2, lastSaleDays: 71, lastPurchaseDays: 182 },
+      { isbn: '978-3-442-15494-9', title: 'The Gene', category: 'Science', retailPrice: 15.00, purchasePrice: 9.00, currentStock: 5, salesPerMonth: 0.9, lastSaleDays: 234, lastPurchaseDays: 379 },
+      { isbn: '978-3-423-34907-0', title: 'Cosmos', category: 'Science', retailPrice: 14.00, purchasePrice: 8.40, currentStock: 8, salesPerMonth: 0.13, lastSaleDays: 716, lastPurchaseDays: 943 },
+      { isbn: '978-3-518-46892-3', title: 'The Selfish Gene', category: 'Science', retailPrice: 13.00, purchasePrice: 7.80, currentStock: 4, salesPerMonth: 0.04, lastSaleDays: 1216, lastPurchaseDays: 1447 },
+
+      // Children
+      { isbn: '978-3-789-10424-6', title: 'The Very Hungry Caterpillar', category: 'Children', retailPrice: 8.00, purchasePrice: 4.80, currentStock: 15, salesPerMonth: 8.7, lastSaleDays: 32, lastPurchaseDays: 121 },
+      { isbn: '978-3-551-51371-3', title: 'Diary of a Wimpy Kid', category: 'Children', retailPrice: 14.99, purchasePrice: 8.99, currentStock: 10, salesPerMonth: 5.2, lastSaleDays: 50, lastPurchaseDays: 137 },
+      { isbn: '978-3-570-15468-8', title: 'The Gruffalo', category: 'Children', retailPrice: 9.99, purchasePrice: 5.99, currentStock: 6, salesPerMonth: 0.4, lastSaleDays: 485, lastPurchaseDays: 624 },
+      { isbn: '978-3-473-36847-3', title: 'Pippi Longstocking', category: 'Children', retailPrice: 7.99, purchasePrice: 4.79, currentStock: 9, salesPerMonth: 0.1, lastSaleDays: 1056, lastPurchaseDays: 1277 },
+
+      // Art
+      { isbn: '978-3-7913-8560-1', title: 'The Story of Art', category: 'Art', retailPrice: 39.90, purchasePrice: 23.94, currentStock: 2, salesPerMonth: 0.65, lastSaleDays: 142, lastPurchaseDays: 304 },
+      { isbn: '978-3-8321-9422-8', title: 'Ways of Seeing', category: 'Art', retailPrice: 12.00, purchasePrice: 7.20, currentStock: 5, salesPerMonth: 0.04, lastSaleDays: 1105, lastPurchaseDays: 1339 },
+    ];
+
+    return data.map(t => {
+      const agingDays = calcAgingDays(t.lastSaleDays, t.lastPurchaseDays);
+      const bucket = classifyBucket(agingDays);
+      const margin = (t.retailPrice - t.purchasePrice) / t.retailPrice;
+      return { ...t, margin, agingDays, bucket };
+    });
+  }
+
+  // ========== PROCESS & RENDER ==========
+  function processTitles(data) {
+    titles = data;
+    selectedCategory = '';
+    searchQuery = '';
+    filterBucket = '';
+    filterCategoryDetail = '';
+    searchInput.value = '';
+    filterBucketEl.value = '';
+    statusText.textContent = titles.length + ' titles loaded';
+    btnExport.disabled = false;
+    analysisSection.classList.remove('hidden');
+    renderAll();
+  }
+
+  function renderAll() {
+    renderCategorySelector();
+    renderCategoryView();
+    renderPareto();
+    renderLiquidation();
+    renderTitleTable();
+    populateCategoryFilter();
+  }
+
+  // ========== CATEGORY SELECTOR ==========
+  function getCategories() {
+    const cats = new Set();
+    titles.forEach(t => cats.add(t.category));
+    return [...cats].sort();
+  }
+
+  function renderCategorySelector() {
+    const cats = getCategories();
+    let html = '<button class="cat-btn ' + (selectedCategory === '' ? 'active' : '') + '" data-cat="">All Categories</button>';
+    cats.forEach(c => {
+      html += '<button class="cat-btn ' + (selectedCategory === c ? 'active' : '') + '" data-cat="' + c + '">' + c + '</button>';
+    });
+    categorySelector.innerHTML = html;
+
+    categorySelector.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.cat;
+        renderCategorySelector();
+        renderCategoryView();
+        renderPareto();
+        renderLiquidation();
+      });
+    });
+  }
+
+  // ========== CATEGORY VIEW ==========
+  function renderCategoryView() {
+    const filtered = selectedCategory ? titles.filter(t => t.category === selectedCategory) : titles;
+    const metrics = calcGroupMetrics(filtered, titles);
+    const params = getParams();
+
+    // Category summary cards — same params as portfolio overview, scoped to category
+    const bucketA = filtered.filter(t => t.bucket === 'A');
+    const cdTitles = filtered.filter(t => t.bucket === 'C' || t.bucket === 'D');
+    const cdCapital = cdTitles.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+    const cdPct = metrics.capitalBlocked > 0 ? cdCapital / metrics.capitalBlocked : 0;
+
+    // Cleaned metrics (without C+D)
+    const withoutCD = filtered.filter(t => t.bucket === 'A' || t.bucket === 'B');
+    const cleanedMetrics = calcGroupMetrics(withoutCD, titles);
+
+    // Opportunity cost benchmark
+    const bucketAMetrics = calcGroupMetrics(bucketA, titles);
+    const oppCostBenchmark = cdCapital * bucketAMetrics.gmroii;
+
+    const scopeLabel = selectedCategory || 'All categories';
+
+    const catCards = [
+      { label: 'Titles', value: metrics.titlesCount, sub: scopeLabel },
+      { label: 'Units', value: fmtN(metrics.totalUnits, 0), sub: 'copies on hand' },
+      { label: 'Capital Blocked', value: cs() + fmtN(metrics.capitalBlocked, 0), sub: fmtPct(metrics.pctOfTotal) + ' of portfolio', cls: 'highlight' },
+      { label: 'Turnover (Real)', value: metrics.annualizedTurnover.toFixed(2), sub: 'turns/year (all stock)' },
+      { label: 'GMROII (Real)', value: metrics.gmroii.toFixed(2), sub: cs() + ' margin per ' + cs() + ' invested/yr', cls: metrics.gmroii >= 1 ? 'positive' : 'negative' },
+      { label: 'Turnover (Cleaned)', value: cleanedMetrics.annualizedTurnover.toFixed(2), sub: 'without C+D buckets', cls: 'positive' },
+      { label: 'GMROII (Cleaned)', value: cleanedMetrics.gmroii.toFixed(2), sub: 'without C+D buckets', cls: 'positive' },
+      { label: 'Sell-through Rate', value: fmtPct(metrics.sellThroughRate > 10 ? 10 : metrics.sellThroughRate), sub: 'annual sales / stock' },
+      { label: 'Long Tail Capital (C+D)', value: cs() + fmtN(cdCapital, 0), sub: fmtPct(cdPct) + ' of ' + scopeLabel, cls: 'warning' },
+      { label: 'Accounting Provision (IAS 2)', value: cs() + fmtN(metrics.provision, 0), sub: 'estimated write-down', cls: metrics.provision > 0 ? 'negative' : '' },
+      { label: 'Annual Capital Cost', value: cs() + fmtN(metrics.capitalOpportunityCost, 0), sub: 'at ' + fmtPct(params.capitalRate) + ' rate' },
+      { label: 'Opportunity Cost (Benchmark)', value: cs() + fmtN(oppCostBenchmark, 0), sub: 'if C+D capital earned bucket A GMROII' },
+      { label: 'Avg Capital Immobilization', value: fmtN(metrics.avgCapitalImmobilizationDays, 0) + ' days', sub: 'weighted by capital' },
+    ];
+
+    categorySummaryCards.innerHTML = catCards.map(c =>
+      '<div class="summary-card ' + (c.cls || '') + '">' +
+        '<div class="s-label">' + c.label + '</div>' +
+        '<div class="s-value">' + c.value + '</div>' +
+        '<div class="s-sub">' + c.sub + '</div>' +
+      '</div>'
+    ).join('');
+
+    // Matrix or bucket detail
+    if (selectedCategory === '') {
+      renderAgingMatrix();
+      bucketDetailSection.innerHTML = '';
+    } else {
+      agingMatrixSection.innerHTML = '';
+      renderBucketDetail(filtered);
+    }
+  }
+
+  // ========== AGING MATRIX (All Categories) ==========
+  function renderAgingMatrix() {
+    const cats = getCategories();
+    const buckets = ['A', 'B', 'C', 'D'];
+
+    let html = '<div class="table-wrapper"><table class="matrix-table">';
+    html += '<thead><tr><th>Category</th>';
+    buckets.forEach(b => {
+      html += '<th>' + bucketTagHTML(b) + ' ' + bucketLabel(b).split('(')[0].trim() + '</th>';
+    });
+    html += '<th>TOTAL</th></tr></thead><tbody>';
+
+    const totals = { A: 0, B: 0, C: 0, D: 0, all: 0 };
+
+    cats.forEach(cat => {
+      html += '<tr><td>' + cat + '</td>';
+      let catTotal = 0;
+      buckets.forEach(b => {
+        const group = titles.filter(t => t.category === cat && t.bucket === b);
+        const capital = group.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+        totals[b] += capital;
+        catTotal += capital;
+        const cellId = 'cell-' + cat.replace(/\s/g, '_') + '-' + b;
+        html += '<td class="clickable" data-cat="' + cat + '" data-bucket="' + b + '">' + cs() + fmtN(capital, 0) + '</td>';
+      });
+      totals.all += catTotal;
+      html += '<td>' + cs() + fmtN(catTotal, 0) + '</td></tr>';
+    });
+
+    html += '<tr><td>TOTAL</td>';
+    buckets.forEach(b => {
+      html += '<td>' + cs() + fmtN(totals[b], 0) + '</td>';
+    });
+    html += '<td>' + cs() + fmtN(totals.all, 0) + '</td></tr>';
+
+    html += '</tbody></table></div>';
+    agingMatrixSection.innerHTML = html;
+
+    // Click handler for matrix cells
+    agingMatrixSection.querySelectorAll('td.clickable').forEach(td => {
+      td.addEventListener('click', () => {
+        showCellDetail(td.dataset.cat, td.dataset.bucket);
+      });
+    });
+  }
+
+  // ========== CELL DETAIL OVERLAY ==========
+  function showCellDetail(cat, bucket) {
+    const group = titles.filter(t => t.category === cat && t.bucket === bucket);
+    if (group.length === 0) {
+      cellDetailOverlay.style.display = 'none';
+      cellDetailOverlay.classList.add('hidden');
+      return;
+    }
+
+    const metrics = calcGroupMetrics(group, titles);
+    const params = getParams();
+
+    let html = '<div class="cell-detail-panel">';
+    html += '<button class="close-btn" id="closeCellDetail">&times;</button>';
+    html += '<h3>' + cat + ' &mdash; Bucket ' + bucketTagHTML(bucket) + ' ' + bucketLabel(bucket) + '</h3>';
+    html += '<div class="detail-metrics">';
+
+    const items = [
+      { label: 'Titles', value: metrics.titlesCount },
+      { label: 'Units', value: fmtN(metrics.totalUnits, 0) },
+      { label: 'Capital Blocked', value: cs() + fmtN(metrics.capitalBlocked, 0) },
+      { label: '% of Portfolio', value: fmtPct(metrics.pctOfTotal) },
+      { label: 'Stock Cover', value: isFinite(metrics.stockCoverMonths) ? fmtN(metrics.stockCoverMonths, 1) + ' mo' : '\u221e' },
+      { label: 'Turnover', value: metrics.annualizedTurnover.toFixed(2) },
+      { label: 'GMROII', value: metrics.gmroii.toFixed(2) },
+      { label: 'Sell-through', value: fmtPct(Math.min(metrics.sellThroughRate, 10)) },
+      { label: 'Capital Cost', value: cs() + fmtN(metrics.capitalOpportunityCost, 0) },
+      { label: 'Storage Cost', value: cs() + fmtN(metrics.storageCostAnnual, 0) },
+      { label: 'Provision (IAS 2)', value: cs() + fmtN(metrics.provision, 0) },
+      { label: 'Avg Immobilization', value: fmtN(metrics.avgCapitalImmobilizationDays, 0) + ' days' },
+    ];
+
+    items.forEach(item => {
+      html += '<div class="metric-card"><div class="metric-label">' + item.label + '</div><div class="metric-value">' + item.value + '</div></div>';
+    });
+
+    html += '</div>';
+
+    // List titles in this cell
+    html += '<div style="margin-top:16px;"><strong>Titles:</strong></div>';
+    html += '<table style="width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:8px;">';
+    html += '<tr style="border-bottom:1px solid var(--border);"><th style="text-align:left;padding:4px 8px;">Title</th><th style="text-align:right;padding:4px 8px;">Stock</th><th style="text-align:right;padding:4px 8px;">Capital</th><th style="text-align:right;padding:4px 8px;">Aging</th></tr>';
+    group.forEach(t => {
+      html += '<tr style="border-bottom:1px solid var(--border);">' +
+        '<td style="padding:4px 8px;">' + (t.title || t.isbn) + '</td>' +
+        '<td style="text-align:right;padding:4px 8px;">' + t.currentStock + '</td>' +
+        '<td style="text-align:right;padding:4px 8px;">' + cs() + fmtN(t.currentStock * t.purchasePrice, 0) + '</td>' +
+        '<td style="text-align:right;padding:4px 8px;">' + t.agingDays + 'd</td></tr>';
+    });
+    html += '</table>';
+
+    html += '</div>';
+    cellDetailOverlay.innerHTML = html;
+    cellDetailOverlay.style.display = 'flex';
+    cellDetailOverlay.classList.remove('hidden');
+
+    document.getElementById('closeCellDetail').addEventListener('click', closeCellDetail);
+    cellDetailOverlay.addEventListener('click', (e) => {
+      if (e.target === cellDetailOverlay) closeCellDetail();
+    });
+  }
+
+  function closeCellDetail() {
+    cellDetailOverlay.style.display = 'none';
+    cellDetailOverlay.classList.add('hidden');
+  }
+
+  // ========== BUCKET DETAIL TABLE (per category) ==========
+  function renderBucketDetail(categoryTitles) {
+    const buckets = ['A', 'B', 'C', 'D'];
+    const allForScope = selectedCategory ? categoryTitles : titles;
+
+    const cols = ['Bucket', 'Titles', 'Units', 'Capital Blocked', '% of Category', 'Stock Cover (mo)', 'Turnover', 'GMROII', 'Sell-through', 'Capital Cost', 'Opp. Cost', 'Storage Cost', 'Provision', 'Drag on Turnover'];
+
+    let html = '<div class="table-wrapper"><table class="bucket-detail-table">';
+    html += '<thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
+
+    const categoryCapital = categoryTitles.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+    const bucketATitles = categoryTitles.filter(t => t.bucket === 'A');
+
+    buckets.forEach(b => {
+      const group = categoryTitles.filter(t => t.bucket === b);
+      const m = calcGroupMetrics(group, titles);
+      const pctOfCat = categoryCapital > 0 ? m.capitalBlocked / categoryCapital : 0;
+      const drag = calcDrag(categoryTitles, b);
+      const bucketAMetrics = calcGroupMetrics(bucketATitles, titles);
+      const oppCost = m.capitalBlocked * bucketAMetrics.gmroii;
+
+      html += '<tr>';
+      html += '<td>' + bucketTagHTML(b) + ' ' + bucketLabel(b) + '</td>';
+      html += '<td>' + m.titlesCount + '</td>';
+      html += '<td>' + fmtN(m.totalUnits, 0) + '</td>';
+      html += '<td>' + cs() + fmtN(m.capitalBlocked, 0) + '</td>';
+      html += '<td>' + fmtPct(pctOfCat) + '</td>';
+      html += '<td>' + (isFinite(m.stockCoverMonths) ? fmtN(m.stockCoverMonths, 1) : '\u221e') + '</td>';
+      html += '<td>' + m.annualizedTurnover.toFixed(2) + '</td>';
+      html += '<td>' + m.gmroii.toFixed(2) + '</td>';
+      html += '<td>' + fmtPct(Math.min(m.sellThroughRate, 10)) + '</td>';
+      html += '<td>' + cs() + fmtN(m.capitalOpportunityCost, 0) + '</td>';
+      html += '<td>' + cs() + fmtN(oppCost, 0) + '</td>';
+      html += '<td>' + cs() + fmtN(m.storageCostAnnual, 0) + '</td>';
+      html += '<td>' + cs() + fmtN(m.provision, 0) + '</td>';
+      html += '<td>' + (drag > 0 ? '+' : '') + drag.toFixed(3) + '</td>';
+      html += '</tr>';
+    });
+
+    html += '</tbody></table></div>';
+    bucketDetailSection.innerHTML = html;
+  }
+
+  // ========== CAPITAL vs MARGIN CHART ==========
+  function renderPareto() {
+    const filtered = selectedCategory ? titles.filter(t => t.category === selectedCategory) : titles;
+    const paretoHeading = document.getElementById('paretoHeading');
+    paretoHeading.textContent = 'Capital vs Margin by Bucket' + (selectedCategory ? ' — ' + selectedCategory : '');
+    if (filtered.length === 0) { paretoChart.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No data</p>'; return; }
+
+    const buckets = ['A', 'B', 'C', 'D'];
+    const totalCapital = filtered.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+    const totalMargin = filtered.reduce((s, t) => s + t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice), 0);
+
+    const bucketData = buckets.map(b => {
+      const group = filtered.filter(t => t.bucket === b);
+      const capital = group.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+      const margin = group.reduce((s, t) => s + t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice), 0);
+      return {
+        bucket: b,
+        titles: group.length,
+        capital,
+        margin,
+        capitalPct: totalCapital > 0 ? capital / totalCapital : 0,
+        marginPct: totalMargin > 0 ? margin / totalMargin : 0
+      };
+    }).filter(d => d.titles > 0);
+
+    const maxPct = Math.max(...bucketData.map(d => Math.max(d.capitalPct, d.marginPct)), 0.01);
+    const barMaxWidth = 100; // percentage
+
+    let html = '';
+
+    // Dual horizontal bar chart
+    html += '<div style="display:flex;flex-direction:column;gap:20px;">';
+
+    bucketData.forEach(d => {
+      const capW = (d.capitalPct / maxPct) * barMaxWidth;
+      const marW = (d.marginPct / maxPct) * barMaxWidth;
+      const bucketColor = 'var(--bucket-' + d.bucket.toLowerCase() + ')';
+      const mismatch = d.capitalPct > 0 ? d.marginPct / d.capitalPct : 0;
+      const efficiency = mismatch >= 1 ? 'var(--green)' : mismatch >= 0.5 ? 'var(--yellow)' : 'var(--red)';
+
+      html += '<div style="display:grid;grid-template-columns:120px 1fr 80px;gap:12px;align-items:center;">';
+
+      // Label
+      html += '<div style="text-align:right;">';
+      html += '<div style="font-weight:700;font-size:0.9rem;">' + bucketTagHTML(d.bucket) + ' ' + bucketLabel(d.bucket).split('(')[0].trim() + '</div>';
+      html += '<div style="font-size:0.72rem;color:var(--muted);">' + d.titles + ' titles</div>';
+      html += '</div>';
+
+      // Bars
+      html += '<div style="display:flex;flex-direction:column;gap:4px;">';
+
+      // Capital bar
+      html += '<div style="display:flex;align-items:center;gap:8px;">';
+      html += '<div style="width:52px;font-size:0.68rem;color:var(--muted);text-align:right;text-transform:uppercase;font-weight:600;">Capital</div>';
+      html += '<div style="flex:1;background:#f1f5f9;border-radius:4px;height:22px;position:relative;overflow:hidden;">';
+      html += '<div style="width:' + capW.toFixed(1) + '%;height:100%;background:' + bucketColor + ';border-radius:4px;transition:width 0.3s;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;">';
+      if (capW > 12) html += '<span style="font-size:0.7rem;font-weight:700;color:#fff;">' + fmtPct(d.capitalPct) + '</span>';
+      html += '</div>';
+      if (capW <= 12) html += '<span style="position:absolute;left:' + (capW + 1) + '%;top:50%;transform:translateY(-50%);font-size:0.7rem;font-weight:600;color:var(--text);">' + fmtPct(d.capitalPct) + '</span>';
+      html += '</div>';
+      html += '<div style="width:70px;font-size:0.78rem;color:var(--muted);text-align:right;">' + cs() + fmtN(d.capital, 0) + '</div>';
+      html += '</div>';
+
+      // Margin bar
+      html += '<div style="display:flex;align-items:center;gap:8px;">';
+      html += '<div style="width:52px;font-size:0.68rem;color:var(--muted);text-align:right;text-transform:uppercase;font-weight:600;">Margin</div>';
+      html += '<div style="flex:1;background:#f1f5f9;border-radius:4px;height:22px;position:relative;overflow:hidden;">';
+      html += '<div style="width:' + marW.toFixed(1) + '%;height:100%;background:' + bucketColor + ';border-radius:4px;opacity:0.5;transition:width 0.3s;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;">';
+      if (marW > 12) html += '<span style="font-size:0.7rem;font-weight:700;color:var(--text);">' + fmtPct(d.marginPct) + '</span>';
+      html += '</div>';
+      if (marW <= 12) html += '<span style="position:absolute;left:' + (marW + 1) + '%;top:50%;transform:translateY(-50%);font-size:0.7rem;font-weight:600;color:var(--text);">' + fmtPct(d.marginPct) + '</span>';
+      html += '</div>';
+      html += '<div style="width:70px;font-size:0.78rem;color:var(--muted);text-align:right;">' + cs() + fmtN(d.margin, 0) + '</div>';
+      html += '</div>';
+
+      html += '</div>'; // end bars column
+
+      // Efficiency indicator
+      html += '<div style="text-align:center;">';
+      html += '<div style="font-size:1.1rem;font-weight:800;color:' + efficiency + ';">' + mismatch.toFixed(2) + 'x</div>';
+      html += '<div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;">Efficiency</div>';
+      html += '</div>';
+
+      html += '</div>'; // end grid row
+    });
+
+    html += '</div>'; // end chart container
+
+    // Legend
+    html += '<div style="display:flex;gap:20px;margin-top:16px;font-size:0.78rem;color:var(--muted);align-items:center;justify-content:center;">';
+    html += '<div style="display:flex;align-items:center;gap:4px;"><div style="width:14px;height:14px;border-radius:3px;background:var(--accent);"></div> Capital (solid)</div>';
+    html += '<div style="display:flex;align-items:center;gap:4px;"><div style="width:14px;height:14px;border-radius:3px;background:var(--accent);opacity:0.5;"></div> Margin (faded)</div>';
+    html += '<div>Efficiency = margin share / capital share (<span style="color:var(--green);font-weight:600;">&ge;1 good</span>, <span style="color:var(--red);font-weight:600;">&lt;0.5 poor</span>)</div>';
+    html += '</div>';
+
+    // Insight text
+    const bucketAData = bucketData.find(d => d.bucket === 'A');
+    const cdData = bucketData.filter(d => d.bucket === 'C' || d.bucket === 'D');
+    const cdCapitalPct = cdData.reduce((s, d) => s + d.capitalPct, 0);
+    const cdMarginPct = cdData.reduce((s, d) => s + d.marginPct, 0);
+    if (cdData.length > 0 && cdCapitalPct > 0) {
+      html += '<p style="font-size:0.82rem;color:var(--text);margin-top:12px;"><strong>Mismatch insight:</strong> Buckets C+D hold <strong>' + fmtPct(cdCapitalPct) + '</strong> of capital but generate only <strong>' + fmtPct(cdMarginPct) + '</strong> of margin.';
+      if (bucketAData) {
+        html += ' Bucket A uses <strong>' + fmtPct(bucketAData.capitalPct) + '</strong> of capital and generates <strong>' + fmtPct(bucketAData.marginPct) + '</strong> of margin.';
+      }
+      html += '</p>';
+    }
+
+    paretoChart.innerHTML = html;
+  }
+
+  // ========== LIQUIDATION SIMULATOR ==========
+  let liqDiscounts = { A: 0, B: 0, C: 0, D: 0 };
+
+  function renderLiquidation() {
+    const buckets = ['A', 'B', 'C', 'D'];
+    const filtered = selectedCategory ? titles.filter(t => t.category === selectedCategory) : titles;
+
+    let controlsHtml = '';
+    buckets.forEach(b => {
+      const group = filtered.filter(t => t.bucket === b);
+      if (group.length === 0) {
+        controlsHtml += '<div class="liq-bucket-control" style="opacity:0.5;">' +
+          '<div class="liq-label">' + bucketTagHTML(b) + ' ' + bucketLabel(b) + ' &mdash; No titles</div></div>';
+        return;
+      }
+      const maxMargin = Math.max(...group.map(t => t.margin));
+      const maxPct = Math.floor(maxMargin * 100);
+      controlsHtml += '<div class="liq-bucket-control">' +
+        '<div class="liq-label">' + bucketTagHTML(b) + ' ' + bucketLabel(b) + ' (' + group.length + ' titles, max margin ' + fmtPct(maxMargin) + ')</div>' +
+        '<div class="slider-group">' +
+        '<input type="range" min="0" max="' + maxPct + '" step="1" value="' + ((liqDiscounts[b] || 0) * 100).toFixed(0) + '" data-bucket="' + b + '" class="liq-slider">' +
+        '<input type="number" min="0" max="' + maxPct + '" step="1" value="' + ((liqDiscounts[b] || 0) * 100).toFixed(0) + '" data-bucket="' + b + '" class="liq-num">' +
+        '<span style="font-size:0.8rem;color:var(--muted);">%</span>' +
+        '</div></div>';
+    });
+    liqControls.innerHTML = controlsHtml;
+
+    // Attach events
+    liqControls.querySelectorAll('.liq-slider').forEach(slider => {
+      slider.addEventListener('input', () => {
+        const b = slider.dataset.bucket;
+        liqDiscounts[b] = parseInt(slider.value) / 100;
+        const numInput = liqControls.querySelector('.liq-num[data-bucket="' + b + '"]');
+        if (numInput) numInput.value = slider.value;
+        updateLiqResults();
+      });
+    });
+
+    liqControls.querySelectorAll('.liq-num').forEach(numInput => {
+      numInput.addEventListener('input', () => {
+        const b = numInput.dataset.bucket;
+        liqDiscounts[b] = (parseInt(numInput.value) || 0) / 100;
+        const slider = liqControls.querySelector('.liq-slider[data-bucket="' + b + '"]');
+        if (slider) slider.value = numInput.value;
+        updateLiqResults();
+      });
+    });
+
+    updateLiqResults();
+  }
+
+  function updateLiqResults() {
+    const filtered = selectedCategory ? titles.filter(t => t.category === selectedCategory) : titles;
+    const currentMetrics = calcGroupMetrics(filtered, titles);
+    const result = calcLiquidation(filtered, liqDiscounts);
+
+    const cards = [
+      { label: 'Capital Recovered', value: cs() + fmtN(result.capitalRecovered, 0), sub: 'from liquidated stock', cls: result.capitalRecovered > 0 ? 'positive' : '' },
+      { label: 'Remaining Capital', value: cs() + fmtN(result.remainingCapital, 0), sub: result.remainingTitles + ' titles remaining' },
+      { label: 'New Turnover', value: result.newTurnover.toFixed(2), sub: 'was ' + currentMetrics.annualizedTurnover.toFixed(2), cls: result.newTurnover > currentMetrics.annualizedTurnover ? 'positive' : '' },
+      { label: 'New GMROII', value: result.newGmroii.toFixed(2), sub: 'was ' + currentMetrics.gmroii.toFixed(2), cls: result.newGmroii > currentMetrics.gmroii ? 'positive' : '' },
+    ];
+
+    liqResults.innerHTML = cards.map(c =>
+      '<div class="summary-card ' + (c.cls || '') + '">' +
+        '<div class="s-label">' + c.label + '</div>' +
+        '<div class="s-value">' + c.value + '</div>' +
+        '<div class="s-sub">' + c.sub + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  // ========== TITLE DETAIL TABLE ==========
+  const titleColumns = [
+    { key: 'isbn', label: 'ISBN', fmt: t => t.isbn },
+    { key: 'title', label: 'Title', fmt: t => t.title || '\u2014' },
+    { key: 'category', label: 'Category', fmt: t => '<a href="#" class="cat-link" data-cat="' + t.category + '" style="color:var(--accent);text-decoration:none;font-weight:500;">' + t.category + '</a>' },
+    { key: 'currentStock', label: 'Stock', fmt: t => t.currentStock, val: t => t.currentStock },
+    { key: 'retailPrice', label: 'Retail', fmt: t => cs() + fmtN(t.retailPrice, 2), val: t => t.retailPrice },
+    { key: 'purchasePrice', label: 'Purchase', fmt: t => cs() + fmtN(t.purchasePrice, 2), val: t => t.purchasePrice },
+    { key: 'margin', label: 'Margin %', fmt: t => fmtPct(t.margin), val: t => t.margin },
+    { key: 'salesPerMonth', label: 'Sales/Mo', fmt: t => t.salesPerMonth.toFixed(2), val: t => t.salesPerMonth },
+    { key: 'agingDays', label: 'Aging (days)', fmt: t => t.agingDays, val: t => t.agingDays },
+    { key: 'bucket', label: 'Bucket', fmt: t => bucketTagHTML(t.bucket), val: t => t.bucket },
+    { key: 'capitalBlocked', label: 'Capital Blocked', fmt: t => cs() + fmtN(t.currentStock * t.purchasePrice, 0), val: t => t.currentStock * t.purchasePrice },
+    { key: 'provision', label: 'Provision', fmt: t => {
+      const params = getParams();
+      const factor = params.depFactors[t.bucket] || 1;
+      const prov = t.currentStock * t.purchasePrice * (1 - factor);
+      return cs() + fmtN(prov, 0);
+    }, val: t => {
+      const params = getParams();
+      const factor = params.depFactors[t.bucket] || 1;
+      return t.currentStock * t.purchasePrice * (1 - factor);
+    }},
+    { key: 'annualMargin', label: 'Annual Margin', fmt: t => cs() + fmtN(t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice), 0), val: t => t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice) },
+    { key: 'gmroii', label: 'GMROII', fmt: t => {
+      const capital = t.currentStock * t.purchasePrice;
+      const annMargin = t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice);
+      return capital > 0 ? (annMargin / capital).toFixed(2) : '0.00';
+    }, val: t => {
+      const capital = t.currentStock * t.purchasePrice;
+      const annMargin = t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice);
+      return capital > 0 ? annMargin / capital : 0;
+    }},
+  ];
+
+  function getFilteredTitles() {
+    let filtered = titles;
+    const query = searchQuery.toLowerCase();
+    if (query) {
+      filtered = filtered.filter(t =>
+        t.isbn.toLowerCase().includes(query) ||
+        (t.title && t.title.toLowerCase().includes(query))
+      );
+    }
+    if (filterBucket) {
+      filtered = filtered.filter(t => t.bucket === filterBucket);
+    }
+    if (filterCategoryDetail) {
+      filtered = filtered.filter(t => t.category === filterCategoryDetail);
+    }
+    return filtered;
+  }
+
+  function populateCategoryFilter() {
+    const cats = getCategories();
+    let html = '<option value="">All Categories</option>';
+    cats.forEach(c => {
+      html += '<option value="' + c + '"' + (filterCategoryDetail === c ? ' selected' : '') + '>' + c + '</option>';
+    });
+    filterCategoryEl.innerHTML = html;
+  }
+
+  function renderTitleTable() {
+    // Header
+    titleTableHead.innerHTML = titleColumns.map(c => {
+      const arrow = sortCol === c.key ? (sortAsc ? ' &#9650;' : ' &#9660;') : '';
+      return '<th data-col="' + c.key + '">' + c.label + '<span class="sort-arrow">' + arrow + '</span></th>';
+    }).join('');
+
+    const filtered = getFilteredTitles();
+
+    // Sort
+    const sorted = [...filtered];
+    const col = titleColumns.find(c => c.key === sortCol);
+    if (col) {
+      sorted.sort((a, b) => {
+        const va = col.val ? col.val(a) : col.fmt(a);
+        const vb = col.val ? col.val(b) : col.fmt(b);
+        if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? va - vb : vb - va;
+      });
+    }
+
+    // Body
+    let html = '';
+    sorted.forEach(t => {
+      html += '<tr class="data-row bucket-' + t.bucket.toLowerCase() + '">';
+      html += titleColumns.map(c => '<td>' + c.fmt(t) + '</td>').join('');
+      html += '</tr>';
+    });
+    titleTableBody.innerHTML = html;
+
+    // Footer totals
+    if (filtered.length > 0) {
+      const totStock = filtered.reduce((s, t) => s + t.currentStock, 0);
+      const totCapital = filtered.reduce((s, t) => s + t.currentStock * t.purchasePrice, 0);
+      const totProvision = filtered.reduce((s, t) => {
+        const params = getParams();
+        const factor = params.depFactors[t.bucket] || 1;
+        return s + t.currentStock * t.purchasePrice * (1 - factor);
+      }, 0);
+      const totAnnualMargin = filtered.reduce((s, t) => s + t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice), 0);
+      const totSalesMo = filtered.reduce((s, t) => s + t.salesPerMonth, 0);
+
+      titleTableFoot.innerHTML = '<tr>' +
+        '<td>TOTAL</td><td>' + filtered.length + ' titles</td><td></td>' +
+        '<td>' + fmtN(totStock, 0) + '</td>' +
+        '<td></td><td></td><td></td>' +
+        '<td>' + fmtN(totSalesMo, 2) + '</td>' +
+        '<td></td><td></td>' +
+        '<td>' + cs() + fmtN(totCapital, 0) + '</td>' +
+        '<td>' + cs() + fmtN(totProvision, 0) + '</td>' +
+        '<td>' + cs() + fmtN(totAnnualMargin, 0) + '</td>' +
+        '<td></td></tr>';
+    } else {
+      titleTableFoot.innerHTML = '';
+    }
+  }
+
+  // ========== EVENT HANDLERS ==========
+  uploadZone.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    readFile(file);
+  });
+
+  uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+  });
+
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+  });
+
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) readFile(file);
+  });
+
+  function readFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = parseCSV(e.target.result);
+        processTitles(data);
+      } catch (err) {
+        statusText.textContent = 'Error: ' + err.message;
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  btnSample.addEventListener('click', () => {
+    processTitles(getSampleData());
+  });
+
+  // Params change -> re-render
+  ['paramCapitalRate', 'paramStorageCost', 'paramDepA', 'paramDepB', 'paramDepC', 'paramDepD'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      if (titles.length > 0) renderAll();
+    });
+  });
+
+  globalCurrency.addEventListener('change', () => {
+    if (titles.length > 0) renderAll();
+  });
+
+  // Search
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      searchQuery = searchInput.value.trim();
+      renderTitleTable();
+    }, 200);
+  });
+
+  // Filter bucket
+  filterBucketEl.addEventListener('change', () => {
+    filterBucket = filterBucketEl.value;
+    renderTitleTable();
+  });
+
+  // Filter category (in title table)
+  filterCategoryEl.addEventListener('change', () => {
+    filterCategoryDetail = filterCategoryEl.value;
+    renderTitleTable();
+  });
+
+  // Sort on header click (title table)
+  document.addEventListener('click', (e) => {
+    const th = e.target.closest('#titleTableHead th[data-col]');
+    if (th) {
+      const col = th.dataset.col;
+      if (sortCol === col) {
+        sortAsc = !sortAsc;
+      } else {
+        sortCol = col;
+        sortAsc = col === 'isbn' || col === 'title' || col === 'category' || col === 'bucket';
+      }
+      renderTitleTable();
+    }
+  });
+
+  // Category link click in title table
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('.cat-link');
+    if (link) {
+      e.preventDefault();
+      selectedCategory = link.dataset.cat;
+      renderCategorySelector();
+      renderCategoryView();
+      renderPareto();
+      renderLiquidation();
+      document.querySelector('#categorySummaryCards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  // Export CSV
+  btnExport.addEventListener('click', () => {
+    if (titles.length === 0) return;
+    const params = getParams();
+    const header = ['ISBN', 'Title', 'Category', 'Retail Price', 'Purchase Price', 'Margin %',
+                     'Current Stock', 'Sales/Month', 'Days Since Last Sale', 'Days Since Last Purchase',
+                     'Aging (days)', 'Bucket', 'Capital Blocked', 'Provision (IAS 2)', 'Annual Margin', 'GMROII'];
+    const rows = titles.map(t => {
+      const capital = t.currentStock * t.purchasePrice;
+      const factor = params.depFactors[t.bucket] || 1;
+      const provision = capital * (1 - factor);
+      const annualMargin = t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice);
+      const gmroii = capital > 0 ? annualMargin / capital : 0;
+
+      return [
+        t.isbn,
+        '"' + (t.title || '').replace(/"/g, '""') + '"',
+        '"' + (t.category || '').replace(/"/g, '""') + '"',
+        t.retailPrice.toFixed(2),
+        t.purchasePrice.toFixed(2),
+        (t.margin * 100).toFixed(1),
+        t.currentStock,
+        t.salesPerMonth.toFixed(2),
+        t.lastSaleDays != null ? t.lastSaleDays : '',
+        t.lastPurchaseDays != null ? t.lastPurchaseDays : '',
+        t.agingDays,
+        t.bucket,
+        capital.toFixed(2),
+        provision.toFixed(2),
+        annualMargin.toFixed(2),
+        gmroii.toFixed(2)
+      ];
+    });
+
+    const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'stock-aging-analysis.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ========== LEXICON ==========
+  const lexiconData = {
+    ro: [
+      ['Aging (Vechime stoc)', 'Num\u0103rul de zile de la ultima v\u00e2nzare a titlului (sau de la ultima achizi\u021bie dac\u0103 nu exist\u0103 v\u00e2nz\u0103ri). Cu c\u00e2t valoarea e mai mare, cu at\u00e2t stocul e mai \u00eenvechit.'],
+      ['Bucket (Categorie de vechime)', 'Clasificarea stocului \u00een 4 categorii: A (Activ, 1-180 zile), B (Lent, 181-360 zile), C (Problematic, 361-720 zile), D (Mort, >720 zile).'],
+      ['Capital Blocked (Capital blocat)', 'Valoarea stocului la pre\u021b de achizi\u021bie: <code>Stoc curent \u00d7 Pre\u021b achizi\u021bie</code>. Reprezint\u0103 capitalul imobilizat \u00een inventar.'],
+      ['Capital Cost (Costul capitalului)', 'Costul de oportunitate al capitalului blocat: <code>Capital blocat \u00d7 Rata anual\u0103 a capitalului</code>. C\u00e2t pierde\u021bi anual pentru c\u0103 banii sunt lega\u021bi \u00een stoc.'],
+      ['Depreciation Factor (Factor depreciere)', 'Estimarea valorii reale de pia\u021b\u0103 (NRV) ca procent din costul de achizi\u021bie. Bucket A=100%, B=90%, C=70%, D=40% (editabil).'],
+      ['Drag on Turnover', '\u00cembun\u0103t\u0103\u021birea rota\u021biei stocului dac\u0103 un bucket ar fi eliminat: <code>Rota\u021bie f\u0103r\u0103 bucket - Rota\u021bie total\u0103</code>.'],
+      ['GMROII', 'Gross Margin Return on Inventory Investment: <code>Marja brut\u0103 anual\u0103 / Capital blocat</code>. Profitabilitatea pe unitate de capital investit \u00een stoc.'],
+      ['Long Tail (Coada lung\u0103)', 'Stocul din bucket-urile C \u0219i D (>360 zile). Reprezint\u0103 capital blocat \u00een titluri cu mi\u0219care lent\u0103 sau moart\u0103.'],
+      ['Pareto Analysis', 'Analiza 80/20: identific\u0103 c\u00e2te titluri genereaz\u0103 80% din marja brut\u0103 \u0219i c\u00e2t capital consum\u0103.'],
+      ['Provision IAS 2', 'Provizionul contabil conform IAS 2: <code>Capital blocat \u00d7 (1 - Factor depreciere)</code>. Diferen\u021ba \u00eentre costul de achizi\u021bie \u0219i valoarea net\u0103 realizabil\u0103 (NRV).'],
+      ['Sell-through Rate', 'Rata de v\u00e2nzare: <code>V\u00e2nz\u0103ri anuale (unit\u0103\u021bi) / Stoc curent</code>. Indic\u0103 c\u00e2t de repede se vinde stocul.'],
+      ['Stock Cover (Acoperire stoc)', 'Luni de stoc disponibile la rata actual\u0103 de v\u00e2nzare: <code>Stoc curent / V\u00e2nz\u0103ri pe lun\u0103</code>.'],
+      ['Storage Cost', 'Costul depozit\u0103rii: <code>Unit\u0103\u021bi \u00d7 Cost per unitate pe lun\u0103 \u00d7 12</code>. Costul anual al spa\u021biului de depozitare.'],
+      ['Turnover (Rota\u021bia stocului)', '<code>V\u00e2nz\u0103ri anuale la cost / Capital blocat</code>. De c\u00e2te ori pe an se \u201eroteste\u201d investi\u021bia \u00een stoc.'],
+      ['Liquidation Simulator', 'Simuleaz\u0103 vanzarea stocului vechi cu discount. Discount-ul e limitat la marja titlului (nu se poate vinde sub pre\u021bul de achizi\u021bie).'],
+    ],
+    en: [
+      ['Aging', 'Number of days since the last sale of a title (or last purchase if no sales). Higher values indicate older stock.'],
+      ['Bucket', 'Stock classification into 4 aging categories: A (Active, 1-180 days), B (Slow, 181-360 days), C (Problematic, 361-720 days), D (Dead, >720 days).'],
+      ['Capital Blocked', 'Stock value at purchase price: <code>Current Stock \u00d7 Purchase Price</code>. Represents capital tied up in inventory.'],
+      ['Capital Cost', 'Opportunity cost of blocked capital: <code>Capital Blocked \u00d7 Annual Capital Rate</code>. What you lose annually because money is tied up in stock.'],
+      ['Depreciation Factor', 'Estimated net realizable value (NRV) as percentage of purchase cost. Bucket A=100%, B=90%, C=70%, D=40% (editable).'],
+      ['Drag on Turnover', 'Improvement in stock turnover if a bucket were removed: <code>Turnover without bucket - Total turnover</code>.'],
+      ['GMROII', 'Gross Margin Return on Inventory Investment: <code>Annual Gross Margin / Capital Blocked</code>. Profitability per unit of capital invested in inventory.'],
+      ['Long Tail', 'Stock in buckets C and D (>360 days). Represents capital blocked in slow-moving or dead titles.'],
+      ['Pareto Analysis', '80/20 analysis: identifies how many titles generate 80% of gross margin and how much capital they consume.'],
+      ['Provision (IAS 2)', 'Accounting provision per IAS 2: <code>Capital Blocked \u00d7 (1 - Depreciation Factor)</code>. Difference between purchase cost and net realizable value (NRV). Represents the estimated write-down needed.'],
+      ['Sell-through Rate', 'Rate of sales: <code>Annual Sales (units) / Current Stock</code>. Indicates how quickly inventory sells.'],
+      ['Stock Cover', 'Months of stock available at current sales rate: <code>Current Stock / Sales per Month</code>.'],
+      ['Storage Cost', 'Cost of storage: <code>Units \u00d7 Cost per Unit per Month \u00d7 12</code>. Annual cost of shelf/warehouse space.'],
+      ['Turnover', '<code>Annual Sales at Cost / Capital Blocked</code>. How many times per year the inventory investment "turns over".'],
+      ['Liquidation Simulator', 'Simulates selling old stock at a discount. Discount is capped at the title margin (cannot sell below purchase price).'],
+    ]
+  };
+
+  const lexiconLang = document.getElementById('lexiconLang');
+  const lexiconContent = document.getElementById('lexiconContent');
+
+  function renderLexicon() {
+    const lang = lexiconLang.value;
+    const entries = lexiconData[lang] || lexiconData.en;
+    lexiconContent.innerHTML = entries.map(([term, def]) =>
+      '<div><strong>' + term + '</strong> \u2014 ' + def + '</div>'
+    ).join('');
+  }
+
+  lexiconLang.addEventListener('change', renderLexicon);
+  renderLexicon();
+
+})();
+</script>
+</body>
+</html>
