@@ -1,6 +1,19 @@
 # Stock Aging Analyzer
 
-Analyze stock aging, calculate the cost of slow-moving and dead stock, and simulate liquidation scenarios. Single-file HTML app — no dependencies, no build step.
+Un tool care iti arata cat te costa stocul care sta degeaba.
+
+Incarci un CSV cu inventarul (titluri, preturi, stoc, vanzari lunare, ultima vanzare) si aplicatia iti clasifica automat fiecare produs in 4 bucket-uri de vechime: de la "Active" (se misca bine) pana la "Dead" (sta de peste 2 ani).
+
+Ce vezi instant:
+- **Cat capital ai blocat** in stoc lent si mort, si ce procent din portofoliu reprezinta
+- **GMROII** (cat castigi per euro investit in stoc) — real vs. "curatat" de stocul problematic
+- **Provizionul IAS 2** pe care ar trebui sa-l inregistrezi contabil
+- **Costul de oportunitate** — cat ai fi castigat daca banii din stocul mort ar fi fost in stoc activ
+- Un **simulator de lichidare** — pui discount pe fiecare bucket si vezi cum se schimba turnover-ul si GMROII-ul dupa
+
+Practic, iti raspunde la intrebarea: *"Cat ma costa ca nu am curajul sa lichidez stocul vechi?"*
+
+Ruleaza direct in browser, fara instalare, fara cloud — datele raman la tine.
 
 ## Features
 
