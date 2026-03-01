@@ -939,7 +939,7 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
 
     allTitles.forEach(t => {
       const discount = discounts[t.bucket] || 0;
-      if (discount <= 0) return;
+      if (discount <= 0 || t.retailPrice <= 0) return;
       const titleMargin = (t.retailPrice - t.purchasePrice) / t.retailPrice;
       const effectiveDiscount = Math.min(discount, titleMargin);
       if (effectiveDiscount <= 0) return;
@@ -948,21 +948,14 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
       liquidatedISBNs.add(t.isbn);
     });
 
-    const remaining = allTitles.filter(t => !liquidatedISBNs.has(t.isbn) || (discounts[t.bucket] || 0) <= 0);
-    const remainingForCalc = allTitles.filter(t => {
-      const discount = discounts[t.bucket] || 0;
-      if (discount <= 0) return true;
-      const titleMargin = (t.retailPrice - t.purchasePrice) / t.retailPrice;
-      return Math.min(discount, titleMargin) <= 0;
-    });
-
-    const newMetrics = calcGroupMetrics(remainingForCalc, remainingForCalc);
+    const remainingTitles = allTitles.filter(t => !liquidatedISBNs.has(t.isbn));
+    const newMetrics = calcGroupMetrics(remainingTitles, remainingTitles);
 
     return {
       capitalRecovered,
       newTurnover: newMetrics.annualizedTurnover,
       newGmroii: newMetrics.gmroii,
-      remainingTitles: remainingForCalc.length,
+      remainingTitles: remainingTitles.length,
       remainingCapital: newMetrics.capitalBlocked
     };
   }
@@ -1764,10 +1757,15 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
       const annualMargin = t.salesPerMonth * 12 * (t.retailPrice - t.purchasePrice);
       const gmroii = capital > 0 ? annualMargin / capital : 0;
 
+      const csvSafe = v => {
+        let s = String(v || '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
       return [
-        t.isbn,
-        '"' + (t.title || '').replace(/"/g, '""') + '"',
-        '"' + (t.category || '').replace(/"/g, '""') + '"',
+        csvSafe(t.isbn),
+        csvSafe(t.title),
+        csvSafe(t.category),
         t.retailPrice.toFixed(2),
         t.purchasePrice.toFixed(2),
         (t.margin * 100).toFixed(1),
