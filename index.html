@@ -693,27 +693,29 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
       </div>
 
       <!-- TITLE DETAIL TABLE -->
-      <div class="card">
-        <h2>Title Detail</h2>
-        <div class="filter-bar">
-          <input type="text" class="search-input" id="searchInput" placeholder="Search by ISBN or title...">
-          <select class="filter-select" id="filterBucket">
-            <option value="">All Buckets</option>
-            <option value="A">A &mdash; Active (1-180d)</option>
-            <option value="B">B &mdash; Slow (181-360d)</option>
-            <option value="C">C &mdash; Problematic (361-720d)</option>
-            <option value="D">D &mdash; Dead (&gt;720d)</option>
-          </select>
-          <select class="filter-select" id="filterCategory"></select>
+      <details class="card" id="titleDetailDetails" style="cursor:default;">
+        <summary style="cursor:pointer;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;">Title Detail</summary>
+        <div style="margin-top:16px;">
+          <div class="filter-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search by ISBN or title...">
+            <select class="filter-select" id="filterBucket">
+              <option value="">All Buckets</option>
+              <option value="A">A &mdash; Active (1-180d)</option>
+              <option value="B">B &mdash; Slow (181-360d)</option>
+              <option value="C">C &mdash; Problematic (361-720d)</option>
+              <option value="D">D &mdash; Dead (&gt;720d)</option>
+            </select>
+            <select class="filter-select" id="filterCategory"></select>
+          </div>
+          <div class="table-wrapper">
+            <table class="summary-table">
+              <thead><tr id="titleTableHead"></tr></thead>
+              <tbody id="titleTableBody"></tbody>
+              <tfoot id="titleTableFoot"></tfoot>
+            </table>
+          </div>
         </div>
-        <div class="table-wrapper">
-          <table class="summary-table">
-            <thead><tr id="titleTableHead"></tr></thead>
-            <tbody id="titleTableBody"></tbody>
-            <tfoot id="titleTableFoot"></tfoot>
-          </table>
-        </div>
-      </div>
+      </details>
 
       <!-- LIQUIDATION SIMULATOR -->
       <div class="card">
@@ -780,6 +782,7 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
   const filterBucketEl = document.getElementById('filterBucket');
   const filterCategoryEl = document.getElementById('filterCategory');
   const cellDetailOverlay = document.getElementById('cellDetailOverlay');
+  const titleDetailDetails = document.getElementById('titleDetailDetails');
 
   const currencySymbols = { EUR: '\u20ac', USD: '$', GBP: '\u00a3', RON: 'lei' };
   function cs() { return currencySymbols[globalCurrency.value] || '\u20ac'; }
@@ -1091,13 +1094,21 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
     renderAll();
   }
 
+  let titleDetailLoaded = false;
+
   function renderAll() {
     renderCategorySelector();
     renderCategoryView();
     renderPareto();
     renderLiquidation();
-    renderTitleTable();
     populateCategoryFilter();
+    // Title table: only render if already open, otherwise defer to toggle
+    if (titleDetailDetails.open) {
+      renderTitleTable();
+      titleDetailLoaded = true;
+    } else {
+      titleDetailLoaded = false;
+    }
   }
 
   // ========== CATEGORY SELECTOR ==========
@@ -1118,10 +1129,17 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
     categorySelector.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedCategory = btn.dataset.cat;
+        filterCategoryDetail = selectedCategory;
+        filterCategoryEl.value = selectedCategory;
         renderCategorySelector();
         renderCategoryView();
         renderPareto();
         renderLiquidation();
+        if (titleDetailDetails.open) {
+          renderTitleTable();
+        } else {
+          titleDetailLoaded = false;
+        }
       });
     });
   }
@@ -1693,6 +1711,14 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
     if (titles.length > 0) renderAll();
   });
 
+  // Lazy load title table on details toggle
+  titleDetailDetails.addEventListener('toggle', () => {
+    if (titleDetailDetails.open && !titleDetailLoaded) {
+      renderTitleTable();
+      titleDetailLoaded = true;
+    }
+  });
+
   // Search
   searchInput.addEventListener('input', () => {
     clearTimeout(searchDebounceTimer);
@@ -1735,10 +1761,17 @@ h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
     if (link) {
       e.preventDefault();
       selectedCategory = link.dataset.cat;
+      filterCategoryDetail = selectedCategory;
+      filterCategoryEl.value = selectedCategory;
       renderCategorySelector();
       renderCategoryView();
       renderPareto();
       renderLiquidation();
+      if (titleDetailDetails.open) {
+        renderTitleTable();
+      } else {
+        titleDetailLoaded = false;
+      }
       document.querySelector('#categorySummaryCards').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
